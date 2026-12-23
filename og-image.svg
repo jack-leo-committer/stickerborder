@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <pattern id="checker" width="32" height="32" patternUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="#1c2433"/>
+      <rect width="16" height="16" fill="#253045"/>
+      <rect x="16" y="16" width="16" height="16" fill="#253045"/>
+    </pattern>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="60%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#0b0f17"/>
+  <!-- Left preview panel -->
+  <rect x="72" y="95" width="440" height="440" rx="24" fill="url(#checker)" stroke="#2a364d" stroke-width="3"/>
+  <!-- Hollow ring with crisp filled white die-cut border -->
+  <circle cx="292" cy="315" r="142" fill="#ffffff"/>
+  <circle cx="292" cy="315" r="148" fill="none" stroke="#38bdf8" stroke-width="4" stroke-dasharray="12 8"/>
+  <path d="M292 200 A115 115 0 1 0 291.9 200 Z M292 260 A55 55 0 1 1 291.9 260 Z"
+        fill="url(#accentGrad)" fill-rule="evenodd"/>
+  <circle cx="292" cy="315" r="55" fill="#ffffff"/>
+  <text x="292" y="324" text-anchor="middle" fill="#0f172a" font-family="Arial, sans-serif" font-size="22" font-weight="700">FILLED</text>
+
+  <!-- Right typography -->
+  <text x="572" y="185" fill="#34d399" font-family="Arial, sans-serif" font-size="24" font-weight="700">100% LOCAL · ZERO UPLOAD · NO LAG</text>
+  <text x="572" y="270" fill="#e6edf3" font-family="Arial, sans-serif" font-size="60" font-weight="800">StickerBorder</text>
+  <text x="572" y="338" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="34" font-weight="600">Add White Border to Sticker</text>
+  <text x="572" y="388" fill="#9aa8bc" font-family="Arial, sans-serif" font-size="26">Free 300 DPI Die-Cut PNG Exporter</text>
+  <rect x="572" y="438" width="320" height="58" rx="12" fill="#0ea5e9"/>
+  <text x="732" y="476" text-anchor="middle" fill="#06131f" font-family="Arial, sans-serif" font-size="24" font-weight="700">stickerborder.pages.dev</text>
+</svg>

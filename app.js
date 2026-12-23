@@ -1,0 +1,827 @@
+/* StickerBorder browser application — 100% client-side, zero upload */
+(function () {
+  "use strict";
+
+  var CFG = window.SITE_CONFIG || {};
+  var ENG = window.StickerEngine;
+
+  var DPI = 300;
+  var PREVIEW_MAX_SIDE = 640;
+  var EXPORT_MAX_SIDE = 4096;
+  var WAITLIST_STORAGE_KEY = "stickerborder_waitlist_v1";
+  var EVENTS_STORAGE_KEY = "stickerborder_events_v1";
+
+  var state = {
+    sourceCanvas: null,
+    sourceName: "sample-donut-badge",
+    sourceW: 0,
+    sourceH: 0,
+    previewSourceCanvas: null,
+    unit: "in", // "in" | "mm" | "px"
+    targetSizeIn: 3, // 2 | 3 | 4 | 0 (original px)
+    radiusPxAt300: 24, // 0.08 in at 300 DPI
+    fillHoles: true,
+    borderColor: "#ffffff",
+    scissorGuide: false,
+    showCutLine: true,
+    removeBg: false,
+    bgTolerance: 28,
+    bgAutoHint: false,
+    lastResultMeta: null,
+    lastExportAspect: 1,
+    activeProFeature: "SVG Cut-Line Export",
+    rafId: 0
+  };
+
+  /* ---------- Safe optional analytics (no-op unless configured) ---------- */
+  function initAnalytics() {
+    if (CFG.ga4MeasurementId && /^G-[A-Z0-9]+$/i.test(CFG.ga4MeasurementId)) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () {
+        window.dataLayer.push(arguments);
+      };
+      window.gtag("js", new Date());
+      window.gtag("config", CFG.ga4MeasurementId, { anonymize_ip: true });
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(CFG.ga4MeasurementId);
+      document.head.appendChild(s);
+    }
+
+    if (CFG.clarityProjectId && /^[a-z0-9]+$/i.test(CFG.clarityProjectId)) {
+      (function (c, l, a, r, i, t, y) {
+        c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+        t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+        y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", CFG.clarityProjectId);
+    }
+  }
+
+  function trackEvent(name, params) {
+    try {
+      var list = JSON.parse(localStorage.getItem(EVENTS_STORAGE_KEY) || "[]");
+      list.push({ name: name, params: params || {}, ts: new Date().toISOString() });
+      if (list.length > 100) list = list.slice(-100);
+      localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(list));
+    } catch (_) {
+      // Ignore storage errors in private mode
+    }
+    if (typeof window.gtag === "function") {
+      window.gtag("event", name, params || {});
+    }
+  }
+
+  /* ---------- DOM cache ---------- */
+  var el = {};
+  function cacheElements() {
+    var ids = [
+      "dropzone", "fileInput", "btnSampleRing", "btnSampleCoffee",
+      "previewCanvas", "holeStatusPill", "dimReadout", "bgHintBanner",
+      "radiusRange", "radiusDisplay", "radiusMinLabel", "radiusMaxLabel",
+      "fillHolesToggle", "scissorGuideToggle", "cutLineToggle",
+      "removeBgToggle", "bgTolWrap", "bgTolRange", "bgTolDisplay",
+      "colorPicker", "btnDownload", "downloadMeta",
+      "proSheetMeta", "proModalBackdrop", "proModalClose", "proModalFeatureLabel",
+      "waitlistForm", "waitlistEmail", "waitlistSubmit", "waitlistFeedback",
+      "featSvg", "featSheet", "featBatch", "btnAutoStripBg", "btnResetDefaults"
+    ];
+    ids.forEach(function (id) {
+      el[id] = document.getElementById(id);
+    });
+  }
+
+  /* ---------- Unit & slider helpers ---------- */
+  function getRadiusSliderBounds() {
+    if (state.unit === "in") {
+      return { min: 0.02, max: 0.25, step: 0.01, minLabel: '0.02"', maxLabel: '0.25"' };
+    }
+    if (state.unit === "mm") {
+      return { min: 0.5, max: 6.5, step: 0.1, minLabel: "0.5 mm", maxLabel: "6.5 mm" };
+    }
+    return { min: 4, max: 90, step: 1, minLabel: "4 px", maxLabel: "90 px" };
+  }
+
+  function currentRadiusInUnit() {
+    if (state.unit === "in") return state.radiusPxAt300 / DPI;
+    if (state.unit === "mm") return (state.radiusPxAt300 / DPI) * 25.4;
+    return state.radiusPxAt300;
+  }
+
+  function setRadiusFromUnitValue(val) {
+    var v = Number(val) || 0;
+    if (state.unit === "in") state.radiusPxAt300 = Math.max(4, Math.min(90, Math.round(v * DPI)));
+    else if (state.unit === "mm") state.radiusPxAt300 = Math.max(4, Math.min(90, Math.round((v / 25.4) * DPI)));
+    else state.radiusPxAt300 = Math.max(4, Math.min(90, Math.round(v)));
+  }
+
+  function syncRadiusUI() {
+    var b = getRadiusSliderBounds();
+    el.radiusRange.min = String(b.min);
+    el.radiusRange.max = String(b.max);
+    el.radiusRange.step = String(b.step);
+    el.radiusMinLabel.textContent = b.minLabel;
+    el.radiusMaxLabel.textContent = b.maxLabel;
+    var cur = currentRadiusInUnit();
+    el.radiusRange.value = String(cur);
+    if (state.unit === "in") {
+      el.radiusDisplay.textContent = cur.toFixed(2) + '" (' + state.radiusPxAt300 + " px)";
+    } else if (state.unit === "mm") {
+      el.radiusDisplay.textContent = cur.toFixed(1) + " mm (" + state.radiusPxAt300 + " px)";
+    } else {
+      el.radiusDisplay.textContent = Math.round(cur) + " px";
+    }
+  }
+
+  /* ---------- Built-in sample sticker generators ---------- */
+  function createCanvas(w, h) {
+    var c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+
+  function buildSampleRingBadge() {
+    var size = 560;
+    var c = createCanvas(size, size);
+    var ctx = c.getContext("2d");
+    var cx = size / 2;
+    var cy = size / 2;
+
+    // Outer thick ring (classic hollow O / badge shape with an interior hole)
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 195, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 88, 0, Math.PI * 2, true);
+    ctx.closePath();
+    var grad = ctx.createLinearGradient(80, 80, 480, 480);
+    grad.addColorStop(0, "#38bdf8");
+    grad.addColorStop(0.55, "#818cf8");
+    grad.addColorStop(1, "#f472b6");
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Inner accent ring border
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+
+    // Tiny decorative sparkles around the ring
+    var angles = [-1.57, -0.52, 0.52, 1.57, 2.62, -2.62];
+    ctx.fillStyle = "#fde047";
+    angles.forEach(function (a, idx) {
+      var rx = cx + Math.cos(a) * 142;
+      var ry = cy + Math.sin(a) * 142;
+      drawStar(ctx, rx, ry, idx % 2 === 0 ? 18 : 13, idx % 2 === 0 ? 8 : 5, 5);
+    });
+    ctx.restore();
+
+    // Top curved label text feel (clean upright badge text)
+    ctx.save();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 38px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("STAY", cx, cy - 142);
+    ctx.fillText("BOLD", cx, cy + 144);
+    ctx.restore();
+
+    return c;
+  }
+
+  function buildSampleCoffeeBadge() {
+    var size = 560;
+    var c = createCanvas(size, size);
+    var ctx = c.getContext("2d");
+
+    // Steam waves (floating pieces that white border binds together nicely)
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 18;
+    ctx.lineCap = "round";
+    [225, 275, 325].forEach(function (x, i) {
+      ctx.beginPath();
+      ctx.moveTo(x, 165 - (i === 1 ? 14 : 0));
+      ctx.bezierCurveTo(x - 20, 125, x + 22, 105, x, 72 - (i === 1 ? 12 : 0));
+      ctx.stroke();
+    });
+
+    // Cup handle (creates a real hollow loop hole between handle & cup!)
+    ctx.beginPath();
+    ctx.arc(385, 315, 54, -Math.PI / 2, Math.PI / 2);
+    ctx.strokeStyle = "#7c3aed";
+    ctx.lineWidth = 28;
+    ctx.stroke();
+
+    // Cup body
+    ctx.beginPath();
+    ctx.moveTo(155, 220);
+    ctx.lineTo(395, 220);
+    ctx.lineTo(372, 415);
+    ctx.quadraticCurveTo(368, 455, 328, 455);
+    ctx.lineTo(222, 455);
+    ctx.quadraticCurveTo(182, 455, 178, 415);
+    ctx.closePath();
+    var bodyGrad = ctx.createLinearGradient(155, 220, 395, 455);
+    bodyGrad.addColorStop(0, "#fb7185");
+    bodyGrad.addColorStop(1, "#a855f7");
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = "#1e1b4b";
+    ctx.stroke();
+
+    // Cute saucer
+    ctx.beginPath();
+    ctx.ellipse(275, 468, 145, 24, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fill();
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+
+    // Heart emblem
+    ctx.save();
+    ctx.translate(275, 338);
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.moveTo(0, 26);
+    ctx.bezierCurveTo(-48, -8, -42, -52, 0, -24);
+    ctx.bezierCurveTo(42, -52, 48, -8, 0, 26);
+    ctx.fill();
+    ctx.restore();
+
+    return c;
+  }
+
+  function drawStar(ctx, cx, cy, outerR, innerR, points) {
+    ctx.beginPath();
+    for (var i = 0; i < points * 2; i++) {
+      var r = i % 2 === 0 ? outerR : innerR;
+      var a = (i * Math.PI) / points - Math.PI / 2;
+      var x = cx + Math.cos(a) * r;
+      var y = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  /* ---------- Source image loading ---------- */
+  function setSourceCanvas(canvas, name, fromUpload) {
+    state.sourceCanvas = canvas;
+    state.sourceName = sanitizeName(name || "sticker");
+    state.sourceW = canvas.width;
+    state.sourceH = canvas.height;
+
+    // Build downscaled preview source for smooth 60fps slider response
+    var maxSide = Math.max(canvas.width, canvas.height);
+    if (maxSide > PREVIEW_MAX_SIDE) {
+      var scale = PREVIEW_MAX_SIDE / maxSide;
+      var pc = createCanvas(Math.max(1, Math.round(canvas.width * scale)), Math.max(1, Math.round(canvas.height * scale)));
+      pc.getContext("2d").drawImage(canvas, 0, 0, pc.width, pc.height);
+      state.previewSourceCanvas = pc;
+    } else {
+      state.previewSourceCanvas = canvas;
+    }
+
+    // Detect solid opaque background to offer gentle hint
+    var pctx = state.previewSourceCanvas.getContext("2d");
+    var imgData = pctx.getImageData(0, 0, state.previewSourceCanvas.width, state.previewSourceCanvas.height);
+    state.bgAutoHint = ENG.hasOpaqueBackground(imgData.data, imgData.width, imgData.height);
+    if (fromUpload && state.bgAutoHint) {
+      el.bgHintBanner.classList.remove("hidden");
+    } else {
+      el.bgHintBanner.classList.add("hidden");
+    }
+
+    scheduleRender();
+  }
+
+  function sanitizeName(filename) {
+    return String(filename)
+      .replace(/\.[^.]+$/, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "sticker";
+  }
+
+  function loadFile(file) {
+    if (!file) return;
+    if (!file.type || !/^image\/(png|webp|jpeg|jpg|gif)$/i.test(file.type)) {
+      alert("Please choose a PNG, WebP, or JPG image file.");
+      return;
+    }
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      // Cap extreme upload dimensions defensively so browser RAM stays safe
+      var maxIn = 2400;
+      var scale = Math.min(1, maxIn / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = createCanvas(
+        Math.max(1, Math.round(img.naturalWidth * scale)),
+        Math.max(1, Math.round(img.naturalHeight * scale))
+      );
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      setSourceCanvas(c, file.name, true);
+      trackEvent("sticker_uploaded", { type: file.type, w: img.naturalWidth, h: img.naturalHeight });
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      alert("Could not read that image. Please try another PNG, WebP, or JPG file.");
+    };
+    img.src = url;
+  }
+
+  /* ---------- Sizing math ---------- */
+  function computeExportDims() {
+    var srcW = state.sourceW;
+    var srcH = state.sourceH;
+    if (!srcW || !srcH) return { drawW: 900, drawH: 900, radiusPx: state.radiusPxAt300 };
+
+    if (state.targetSizeIn === 0) {
+      // Original pixels mode
+      var capScale = Math.min(1, (EXPORT_MAX_SIDE - state.radiusPxAt300 * 2 - 32) / Math.max(srcW, srcH));
+      var ow = Math.max(1, Math.round(srcW * capScale));
+      var oh = Math.max(1, Math.round(srcH * capScale));
+      return { drawW: ow, drawH: oh, radiusPx: state.radiusPxAt300 };
+    }
+
+    var targetMaxPx = Math.round(state.targetSizeIn * DPI);
+    // Reserve space for the border so total output longest side is near target inches
+    var artMaxPx = Math.max(120, targetMaxPx - state.radiusPxAt300 * 2);
+    var scale = artMaxPx / Math.max(srcW, srcH);
+    var dw = Math.max(1, Math.round(srcW * scale));
+    var dh = Math.max(1, Math.round(srcH * scale));
+    return { drawW: dw, drawH: dh, radiusPx: state.radiusPxAt300 };
+  }
+
+  function updatePackingReadout(totalW, totalH) {
+    var wIn = state.targetSizeIn > 0 ? totalW / DPI : totalW / DPI;
+    var hIn = state.targetSizeIn > 0 ? totalH / DPI : totalH / DPI;
+    // Cricut Print-Then-Cut max 6.75 x 9.25 with snug 0.05 in margin & 0.075 in gap
+    var cricutPack = ENG.computeSheetPacking(wIn, hIn, 6.75, 9.25, 0.05, 0.075);
+    var letterPack = ENG.computeSheetPacking(wIn, hIn, 8.5, 11.0, 0.25, 0.125);
+    el.proSheetMeta.textContent =
+      "Fits " + cricutPack.count + " stickers (" + wIn.toFixed(1) + '" × ' + hIn.toFixed(1) + '") on 1 Cricut 6.75"×9.25" sheet · ' +
+      letterPack.count + " on US Letter";
+  }
+
+  /* ---------- Preview rendering ---------- */
+  function scheduleRender() {
+    if (state.rafId) cancelAnimationFrame(state.rafId);
+    state.rafId = requestAnimationFrame(renderPreview);
+  }
+
+  function renderPreview() {
+    state.rafId = 0;
+    if (!state.previewSourceCanvas) return;
+
+    var pSrc = state.previewSourceCanvas;
+    var expDims = computeExportDims();
+    // Scale radius proportionally to preview canvas size
+    var exportTotalMax = Math.max(expDims.drawW, expDims.drawH) + (Math.ceil(expDims.radiusPx) + 8) * 2;
+    var previewScale = Math.max(pSrc.width, pSrc.height) / Math.max(1, Math.max(expDims.drawW, expDims.drawH));
+    var previewRadius = Math.max(1, Math.round(expDims.radiusPx * previewScale));
+
+    var pctx = pSrc.getContext("2d");
+    var srcData = pctx.getImageData(0, 0, pSrc.width, pSrc.height);
+
+    var result = ENG.composeStickerRGBA(srcData.data, pSrc.width, pSrc.height, {
+      radiusPx: previewRadius,
+      fillHoles: state.fillHoles,
+      borderColor: state.borderColor,
+      scissorGuide: state.scissorGuide,
+      removeBg: state.removeBg,
+      bgTolerance: state.bgTolerance
+    });
+
+    var outCanvas = el.previewCanvas;
+    outCanvas.width = result.width;
+    outCanvas.height = result.height;
+    var octx = outCanvas.getContext("2d");
+    octx.putImageData(new ImageData(result.rgba, result.width, result.height), 0, 0);
+
+    // Optional live vector cut-line dashed preview
+    if (state.showCutLine) {
+      var pts = ENG.buildStickerContourPoints(result.solidMask, result.width, result.height, 1.3);
+      if (pts.length > 2) {
+        octx.save();
+        octx.strokeStyle = "rgba(56, 189, 248, 0.92)";
+        octx.lineWidth = Math.max(2, Math.round(result.width / 260));
+        octx.setLineDash([8, 6]);
+        octx.beginPath();
+        octx.moveTo(pts[0][0] + 0.5, pts[0][1] + 0.5);
+        for (var i = 1; i < pts.length; i++) {
+          octx.lineTo(pts[i][0] + 0.5, pts[i][1] + 0.5);
+        }
+        octx.closePath();
+        octx.stroke();
+        octx.restore();
+      }
+    }
+
+    // Status pills
+    if (state.fillHoles && result.hadHoles) {
+      el.holeStatusPill.className = "status-pill is-ok";
+      el.holeStatusPill.textContent =
+        "✓ Internal cutout holes auto-filled (Cricut-safe, " + result.holesFilledCount + " filled)";
+    } else if (!state.fillHoles) {
+      el.holeStatusPill.className = "status-pill is-warn";
+      el.holeStatusPill.textContent = "Inner holes left open (may cut inside loops)";
+    } else {
+      el.holeStatusPill.className = "status-pill is-info";
+      el.holeStatusPill.textContent = "No enclosed cutout holes detected";
+    }
+
+    var padExp = Math.ceil(expDims.radiusPx) + 8;
+    var finalW = expDims.drawW + padExp * 2;
+    var finalH = expDims.drawH + padExp * 2;
+    var wIn = finalW / DPI;
+    var hIn = finalH / DPI;
+    el.dimReadout.textContent =
+      "Export: " + finalW + " × " + finalH + " px (" + wIn.toFixed(2) + '" × ' + hIn.toFixed(2) + '" @ 300 DPI)';
+    el.downloadMeta.textContent =
+      "Local PNG · Zero watermark · " +
+      (exportTotalMax > EXPORT_MAX_SIDE ? "auto-capped safely" : "full crisp resolution");
+
+    state.lastResultMeta = { finalW: finalW, finalH: finalH };
+    updatePackingReadout(finalW, finalH);
+  }
+
+  /* ---------- Full-res 300 DPI export ---------- */
+  function exportFullPng() {
+    if (!state.sourceCanvas) return;
+    var origText = el.btnDownload.textContent;
+    el.btnDownload.disabled = true;
+    el.btnDownload.textContent = "Rendering 300 DPI PNG locally...";
+
+    setTimeout(function () {
+      try {
+        var dims = computeExportDims();
+        var drawCanvas = createCanvas(dims.drawW, dims.drawH);
+        var dctx = drawCanvas.getContext("2d");
+        dctx.imageSmoothingEnabled = true;
+        dctx.imageSmoothingQuality = "high";
+        dctx.drawImage(state.sourceCanvas, 0, 0, dims.drawW, dims.drawH);
+
+        var srcData = dctx.getImageData(0, 0, dims.drawW, dims.drawH);
+        var composed = ENG.composeStickerRGBA(srcData.data, dims.drawW, dims.drawH, {
+          radiusPx: dims.radiusPx,
+          fillHoles: state.fillHoles,
+          borderColor: state.borderColor,
+          scissorGuide: state.scissorGuide,
+          removeBg: state.removeBg,
+          bgTolerance: state.bgTolerance
+        });
+
+        var outCanvas = createCanvas(composed.width, composed.height);
+        outCanvas.getContext("2d").putImageData(
+          new ImageData(composed.rgba, composed.width, composed.height),
+          0,
+          0
+        );
+
+        outCanvas.toBlob(function (blob) {
+          el.btnDownload.disabled = false;
+          el.btnDownload.textContent = origText;
+          if (!blob) {
+            alert("Export failed in this browser. Try a smaller image dimension.");
+            return;
+          }
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = state.sourceName + "-sticker-border-300dpi.png";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () {
+            URL.revokeObjectURL(a.href);
+            a.remove();
+          }, 500);
+          trackEvent("sticker_exported", {
+            unit: state.unit,
+            border_px: dims.radiusPx,
+            fill_holes: state.fillHoles,
+            out_w: composed.width,
+            out_h: composed.height
+          });
+        }, "image/png");
+      } catch (err) {
+        el.btnDownload.disabled = false;
+        el.btnDownload.textContent = origText;
+        alert("Could not render full PNG: " + (err && err.message ? err.message : "unknown error"));
+      }
+    }, 30);
+  }
+
+  /* ---------- Pro Early-Bird Waitlist Modal ---------- */
+  function openProModal(featureName) {
+    state.activeProFeature = featureName || "Pro Pack";
+    el.proModalFeatureLabel.textContent = state.activeProFeature;
+    el.waitlistFeedback.classList.add("hidden");
+    el.waitlistFeedback.classList.remove("is-error");
+    el.proModalBackdrop.classList.remove("hidden");
+    el.waitlistEmail.focus();
+
+    // Auto-check the relevant box
+    el.featSvg.checked = /svg/i.test(featureName);
+    el.featSheet.checked = /sheet|print/i.test(featureName);
+    el.featBatch.checked = /batch|zip/i.test(featureName);
+    if (!el.featSvg.checked && !el.featSheet.checked && !el.featBatch.checked) {
+      el.featSvg.checked = true;
+      el.featSheet.checked = true;
+    }
+
+    trackEvent("pro_intent_click", { feature: state.activeProFeature });
+  }
+
+  function closeProModal() {
+    el.proModalBackdrop.classList.add("hidden");
+  }
+
+  function saveWaitlistLocal(record) {
+    try {
+      var list = JSON.parse(localStorage.getItem(WAITLIST_STORAGE_KEY) || "[]");
+      list.push(record);
+      localStorage.setItem(WAITLIST_STORAGE_KEY, JSON.stringify(list));
+    } catch (_) {
+      // Ignore storage errors
+    }
+  }
+
+  function showModalMessage(html, isError) {
+    el.waitlistFeedback.innerHTML = html;
+    el.waitlistFeedback.classList.remove("hidden");
+    el.waitlistFeedback.classList.toggle("is-error", Boolean(isError));
+  }
+
+  function handleWaitlistSubmit(evt) {
+    evt.preventDefault();
+    var email = (el.waitlistEmail.value || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      showModalMessage("Please enter a valid email address.", true);
+      return;
+    }
+
+    var features = [];
+    if (el.featSvg.checked) features.push("SVG Cut-Line Export");
+    if (el.featSheet.checked) features.push("Print-Then-Cut Sheet Packing");
+    if (el.featBatch.checked) features.push("Batch 20-PNG ZIP");
+
+    var payload = {
+      email: email,
+      triggerFeature: state.activeProFeature,
+      requestedFeatures: features,
+      site: CFG.domain || "https://stickerborder.com",
+      ts: new Date().toISOString()
+    };
+
+    saveWaitlistLocal(payload);
+    trackEvent("waitlist_submitted", { feature: state.activeProFeature });
+
+    el.waitlistSubmit.disabled = true;
+    el.waitlistSubmit.textContent = "Saving spot...";
+
+    var mailSubject = encodeURIComponent("StickerBorder Pro Early-Bird (" + (CFG.proPriceEarlyBird || "$6.90") + ")");
+    var mailBody = encodeURIComponent("Hi, please notify me when Pro launches.\nFeatures: " + features.join(", ") + "\nEmail: " + email);
+    var mailtoHref = "mailto:" + (CFG.contactEmail || "support@stickerborder.com") + "?subject=" + mailSubject + "&body=" + mailBody;
+
+    if (CFG.waitlistEndpoint) {
+      fetch(CFG.waitlistEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload)
+      })
+        .then(function (resp) {
+          el.waitlistSubmit.disabled = false;
+          el.waitlistSubmit.textContent = "Reserve Launch Price (" + (CFG.proPriceEarlyBird || "$6.90") + ")";
+          if (resp.ok) {
+            el.waitlistEmail.value = "";
+            showModalMessage("<strong>You're on the list.</strong> We reserved the " + (CFG.proPriceEarlyBird || "$6.90") + " one-time launch offer and will email you when Pro goes live.");
+          } else {
+            showModalMessage('Saved locally on this browser. Backup: <a href="' + mailtoHref + '">send via email app</a>.', false);
+          }
+        })
+        .catch(function () {
+          el.waitlistSubmit.disabled = false;
+          el.waitlistSubmit.textContent = "Reserve Launch Price (" + (CFG.proPriceEarlyBird || "$6.90") + ")";
+          showModalMessage('Saved locally on this browser. Backup: <a href="' + mailtoHref + '">send via email app</a>.', false);
+        });
+    } else {
+      el.waitlistSubmit.disabled = false;
+      el.waitlistSubmit.textContent = "Reserve Launch Price (" + (CFG.proPriceEarlyBird || "$6.90") + ")";
+      el.waitlistEmail.value = "";
+      showModalMessage(
+        "<strong>Saved your early-bird interest locally.</strong> Waitlist email sync is not yet connected on this preview — you can also confirm by email at <a href=\"" +
+        mailtoHref + "\">" + (CFG.contactEmail || "support@stickerborder.com") + "</a>.",
+        false
+      );
+    }
+  }
+
+  /* ---------- Wire event listeners ---------- */
+  function bindEvents() {
+    el.fileInput.addEventListener("change", function (e) {
+      if (e.target.files && e.target.files[0]) loadFile(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    ["dragenter", "dragover"].forEach(function (evName) {
+      el.dropzone.addEventListener(evName, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        el.dropzone.classList.add("is-dragover");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(function (evName) {
+      el.dropzone.addEventListener(evName, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        el.dropzone.classList.remove("is-dragover");
+      });
+    });
+
+    el.dropzone.addEventListener("drop", function (e) {
+      var files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files[0]) loadFile(files[0]);
+    });
+
+    // Global clipboard paste (Ctrl/Cmd + V)
+    window.addEventListener("paste", function (e) {
+      var items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].type && items[i].type.indexOf("image/") === 0) {
+          var blob = items[i].getAsFile();
+          if (blob) loadFile(blob);
+          break;
+        }
+      }
+    });
+
+    el.btnSampleRing.addEventListener("click", function () {
+      state.removeBg = false;
+      el.removeBgToggle.checked = false;
+      el.bgTolWrap.classList.add("hidden");
+      setSourceCanvas(buildSampleRingBadge(), "sample-hollow-badge", false);
+    });
+
+    el.btnSampleCoffee.addEventListener("click", function () {
+      state.removeBg = false;
+      el.removeBgToggle.checked = false;
+      el.bgTolWrap.classList.add("hidden");
+      setSourceCanvas(buildSampleCoffeeBadge(), "sample-coffee-cup", false);
+    });
+
+    el.btnAutoStripBg.addEventListener("click", function () {
+      state.removeBg = true;
+      el.removeBgToggle.checked = true;
+      el.bgTolWrap.classList.remove("hidden");
+      el.bgHintBanner.classList.add("hidden");
+      scheduleRender();
+    });
+
+    // Unit segmented buttons
+    document.querySelectorAll("[data-unit]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.unit = btn.getAttribute("data-unit");
+        document.querySelectorAll("[data-unit]").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        syncRadiusUI();
+      });
+    });
+
+    // Target physical size segmented buttons
+    document.querySelectorAll("[data-size-in]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        state.targetSizeIn = Number(btn.getAttribute("data-size-in"));
+        document.querySelectorAll("[data-size-in]").forEach(function (b) {
+          b.classList.toggle("is-active", b === btn);
+        });
+        scheduleRender();
+      });
+    });
+
+    el.radiusRange.addEventListener("input", function () {
+      setRadiusFromUnitValue(el.radiusRange.value);
+      syncRadiusUI();
+      scheduleRender();
+    });
+
+    // Color swatches
+    document.querySelectorAll("[data-color]").forEach(function (sw) {
+      sw.addEventListener("click", function () {
+        var c = sw.getAttribute("data-color");
+        state.borderColor = c;
+        el.colorPicker.value = c;
+        document.querySelectorAll("[data-color]").forEach(function (s) {
+          s.classList.toggle("is-active", s === sw);
+        });
+        scheduleRender();
+      });
+    });
+
+    el.colorPicker.addEventListener("input", function () {
+      state.borderColor = el.colorPicker.value;
+      document.querySelectorAll("[data-color]").forEach(function (s) {
+        s.classList.toggle("is-active", s.getAttribute("data-color").toLowerCase() === state.borderColor.toLowerCase());
+      });
+      scheduleRender();
+    });
+
+    el.fillHolesToggle.addEventListener("change", function () {
+      state.fillHoles = el.fillHolesToggle.checked;
+      scheduleRender();
+    });
+
+    el.scissorGuideToggle.addEventListener("change", function () {
+      state.scissorGuide = el.scissorGuideToggle.checked;
+      scheduleRender();
+    });
+
+    el.cutLineToggle.addEventListener("change", function () {
+      state.showCutLine = el.cutLineToggle.checked;
+      scheduleRender();
+    });
+
+    el.removeBgToggle.addEventListener("change", function () {
+      state.removeBg = el.removeBgToggle.checked;
+      el.bgTolWrap.classList.toggle("hidden", !state.removeBg);
+      scheduleRender();
+    });
+
+    el.bgTolRange.addEventListener("input", function () {
+      state.bgTolerance = Number(el.bgTolRange.value);
+      el.bgTolDisplay.textContent = String(state.bgTolerance);
+      scheduleRender();
+    });
+
+    el.btnResetDefaults.addEventListener("click", function () {
+      state.unit = "in";
+      state.targetSizeIn = 3;
+      state.radiusPxAt300 = 24;
+      state.fillHoles = true;
+      state.borderColor = "#ffffff";
+      state.scissorGuide = false;
+      state.showCutLine = true;
+      state.removeBg = false;
+      state.bgTolerance = 28;
+      el.fillHolesToggle.checked = true;
+      el.scissorGuideToggle.checked = false;
+      el.cutLineToggle.checked = true;
+      el.removeBgToggle.checked = false;
+      el.bgTolWrap.classList.add("hidden");
+      el.bgTolRange.value = "28";
+      el.bgTolDisplay.textContent = "28";
+      el.colorPicker.value = "#ffffff";
+      document.querySelectorAll("[data-unit]").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-unit") === "in");
+      });
+      document.querySelectorAll("[data-size-in]").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-size-in") === "3");
+      });
+      document.querySelectorAll("[data-color]").forEach(function (s) {
+        s.classList.toggle("is-active", s.getAttribute("data-color") === "#ffffff");
+      });
+      syncRadiusUI();
+      scheduleRender();
+    });
+
+    el.btnDownload.addEventListener("click", exportFullPng);
+
+    // Pro buttons
+    document.querySelectorAll("[data-pro-feature]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        openProModal(btn.getAttribute("data-pro-feature"));
+      });
+    });
+
+    el.proModalClose.addEventListener("click", closeProModal);
+    el.proModalBackdrop.addEventListener("click", function (e) {
+      if (e.target === el.proModalBackdrop) closeProModal();
+    });
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !el.proModalBackdrop.classList.contains("hidden")) {
+        closeProModal();
+      }
+    });
+    el.waitlistForm.addEventListener("submit", handleWaitlistSubmit);
+  }
+
+  function init() {
+    initAnalytics();
+    cacheElements();
+    syncRadiusUI();
+    bindEvents();
+    // Render built-in hollow ring badge immediately so Cricut hole-fill shines above the fold
+    setSourceCanvas(buildSampleRingBadge(), "sample-hollow-badge", false);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();

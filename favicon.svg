@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="14" fill="#0b0f17"/>
+  <!-- Outer white die-cut sticker border -->
+  <path d="M32 7 L38.8 20.5 L53.7 22.8 L43 33.4 L45.5 48.3 L32 41.3 L18.5 48.3 L21 33.4 L10.3 22.8 L25.2 20.5 Z"
+        fill="#ffffff" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+  <!-- Inner colorful star artwork -->
+  <path d="M32 10.5 L37.6 22 L50.2 23.9 L41.1 32.8 L43.2 45.4 L32 39.5 L20.8 45.4 L22.9 32.8 L13.8 23.9 L26.4 22 Z"
+        fill="#0ea5e9"/>
+  <circle cx="32" cy="29.5" r="5" fill="#fde047"/>
+</svg>

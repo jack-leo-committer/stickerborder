@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add White Border to Sticker Free (300 DPI, No Lag) | StickerBorder</title>
+  <meta name="description" content="Add a crisp white die-cut border to any PNG sticker in your browser. Auto-fills Cricut inner cutout holes, runs 100% locally with zero upload, and exports 300 DPI PNG free.">
+  <link rel="canonical" href="https://stickerborder.pages.dev/">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta name="theme-color" content="#0b0f17">
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="StickerBorder">
+  <meta property="og:title" content="Add White Border to Sticker Free (300 DPI, No Lag)">
+  <meta property="og:description" content="Browser-based white sticker outline maker with automatic Cricut-safe inner hole filling. Zero upload, zero watermark, free 300 DPI PNG export.">
+  <meta property="og:url" content="https://stickerborder.pages.dev/">
+  <meta property="og:image" content="https://stickerborder.pages.dev/og-image.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Add White Border to Sticker Free (300 DPI, No Lag)">
+  <meta name="twitter:description" content="Crisp white die-cut borders in your browser. Auto-fills inner holes, runs locally with zero upload, exports 300 DPI PNG free.">
+  <meta name="twitter:image" content="https://stickerborder.pages.dev/og-image.svg">
+
+  <link rel="stylesheet" href="./style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "StickerBorder",
+        "url": "https://stickerborder.pages.dev/",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any (Web Browser)",
+        "description": "Free local browser tool to add white die-cut borders to PNG stickers at 300 DPI with automatic Cricut-safe inner hole filling.",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Free Local 300 DPI PNG Export",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro One-Time Pass (Upcoming)",
+            "price": "12.90",
+            "priceCurrency": "USD"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Are my sticker images uploaded to a server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. All border rendering, background cleanup, and inner hole filling run 100% locally inside your browser using JavaScript and Canvas. Your artwork never leaves your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I export a 300 DPI sticker ready for printing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Select your target longest side (2, 3, or 4 inches) and choose border thickness in inches or millimeters. StickerBorder calculates exact pixel dimensions at 300 DPI (for example, 3 inches equals 900 pixels) and exports a crisp transparent PNG."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why should I fill inner cutout holes for Cricut or Silhouette?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Letters like O or A and looped handles leave enclosed transparent pockets inside the graphic. Without filling those pockets, Cricut tries to cut inside the sticker. Keeping Cricut-Safe Fill Inner Holes enabled produces one solid outer die-cut silhouette automatically."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this work on low-RAM laptops or iPads without lagging?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Live slider previews use a downscaled working copy with an exact linear-time 2D Euclidean Distance Transform, so adjusting border thickness stays responsive even on modest hardware. Full 300 DPI resolution is rendered only when you click Download."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many 3-inch stickers fit on a Cricut Print-Then-Cut sheet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Inside the standard 6.75 by 9.25 inch Cricut Print-Then-Cut area, six 3-inch stickers fit in a 2 by 3 layout with snug 0.05 inch outer margins and 0.075 inch spacing between stickers. Our tool updates the exact fit count live as you resize."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is free versus the upcoming Pro one-time pass?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Single 300 DPI PNG export with white or custom borders, Cricut-safe inner hole filling, solid background cleanup, and scissor cut-guides are completely free with no login and no watermark. The planned Pro one-time pass ($12.90 regular, $6.90 launch waitlist offer, no subscription) covers SVG cut-line export, auto-packed print sheets, and batch ZIP processing."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="./">
+        <img src="./favicon.svg" alt="StickerBorder icon" width="28" height="28">
+        <span>StickerBorder</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#tool">Maker</a>
+        <a href="#how-to">How to Use</a>
+        <a href="#thickness-chart">300 DPI Chart</a>
+        <a href="#faq">FAQ</a>
+        <span class="badge-local" title="All image processing runs inside your browser">100% Local · No Upload</span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Add White Border to Sticker — Free 300 DPI Die-Cut Outline Maker</h1>
+        <p class="hero-sub">Drop any transparent PNG or JPG to add a smooth die-cut border in milliseconds. Auto-fills Cricut inner cutout holes, keeps artwork 100% on your device, and exports free 300 DPI PNGs with no watermark.</p>
+        <div class="hero-pills">
+          <span class="pill">No login required</span>
+          <span class="pill">Zero server uploads</span>
+          <span class="pill">Cricut-safe hole filling</span>
+          <span class="pill">Exact inch / mm @ 300 DPI</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="studio-section" id="tool">
+      <div class="container">
+        <div class="studio-grid">
+          <!-- Left column: upload + live preview -->
+          <div class="card">
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" accept="image/png,image/webp,image/jpeg" aria-label="Upload PNG, WebP, or JPG sticker image">
+              <p class="dropzone-title">Drop a PNG, WebP, or JPG here — or click to browse</p>
+              <p class="dropzone-hint">Tip: You can also paste an image directly with <code>Ctrl + V</code> / <code>Cmd + V</code></p>
+            </div>
+
+            <div class="sample-bar">
+              <div class="sample-group">
+                <span class="sample-label">Try a sample:</span>
+                <button type="button" class="btn btn-sm" id="btnSampleRing">Hollow Ring Badge</button>
+                <button type="button" class="btn btn-sm" id="btnSampleCoffee">Coffee Cup Loop</button>
+              </div>
+              <button type="button" class="btn btn-sm" id="btnResetDefaults">Reset Controls</button>
+            </div>
+
+            <div id="bgHintBanner" class="hint-banner hidden">
+              Solid background detected around image edges.
+              <button type="button" class="btn btn-sm" id="btnAutoStripBg" style="margin-left:8px;">Strip Background</button>
+            </div>
+
+            <div class="preview-stage" aria-live="polite">
+              <canvas id="previewCanvas" width="560" height="560" aria-label="Sticker border live preview"></canvas>
+            </div>
+
+            <div class="stage-status-bar">
+              <span id="holeStatusPill" class="status-pill is-ok">Checking silhouette...</span>
+              <span id="dimReadout">Export: —</span>
+            </div>
+          </div>
+
+          <!-- Right column: controls + export + Pro -->
+          <div>
+            <div class="card controls-panel">
+              <h2>Border Settings</h2>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span>Measurement Unit</span>
+                </div>
+                <div class="segmented" role="group" aria-label="Border measurement unit">
+                  <button type="button" class="seg-btn is-active" data-unit="in">Inches</button>
+                  <button type="button" class="seg-btn" data-unit="mm">mm</button>
+                  <button type="button" class="seg-btn" data-unit="px">Pixels</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span>Target Sticker Longest Side</span>
+                </div>
+                <div class="segmented cols-4" role="group" aria-label="Target sticker size">
+                  <button type="button" class="seg-btn" data-size-in="2">2"</button>
+                  <button type="button" class="seg-btn is-active" data-size-in="3">3"</button>
+                  <button type="button" class="seg-btn" data-size-in="4">4"</button>
+                  <button type="button" class="seg-btn" data-size-in="0">Original px</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label for="radiusRange">Border Thickness</label>
+                  <span class="control-val" id="radiusDisplay">0.08" (24 px)</span>
+                </div>
+                <input type="range" id="radiusRange" min="0.02" max="0.25" step="0.01" value="0.08">
+                <div class="range-scale">
+                  <span id="radiusMinLabel">0.02"</span>
+                  <span>Standard: 0.08"–0.125"</span>
+                  <span id="radiusMaxLabel">0.25"</span>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <span>Border Color</span>
+                </div>
+                <div class="swatch-row">
+                  <button type="button" class="swatch is-active" data-color="#ffffff" style="background:#ffffff;" aria-label="White border"></button>
+                  <button type="button" class="swatch" data-color="#fff8e7" style="background:#fff8e7;" aria-label="Warm cream border"></button>
+                  <button type="button" class="swatch" data-color="#111111" style="background:#111111;" aria-label="Matte black border"></button>
+                  <label class="color-picker-wrap">
+                    <input type="color" id="colorPicker" value="#ffffff" aria-label="Custom border color">
+                    <span>Custom</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <label class="toggle-row">
+                  <div class="toggle-text">
+                    <strong>Cricut-Safe Fill Inner Holes</strong>
+                    <span>Automatically fills enclosed gaps (like inside an "O" or handle) for one clean outer cut.</span>
+                  </div>
+                  <input type="checkbox" class="toggle-input" id="fillHolesToggle" checked>
+                </label>
+
+                <label class="toggle-row">
+                  <div class="toggle-text">
+                    <strong>Preview Vector Cut-Line</strong>
+                    <span>Shows dashed cyan outer cut contour on canvas only (not baked into PNG export).</span>
+                  </div>
+                  <input type="checkbox" class="toggle-input" id="cutLineToggle" checked>
+                </label>
+
+                <label class="toggle-row">
+                  <div class="toggle-text">
+                    <strong>Outer Scissor Cut Guide</strong>
+                    <span>Adds a subtle hairline around the white border for hand-cutting printed sheets.</span>
+                  </div>
+                  <input type="checkbox" class="toggle-input" id="scissorGuideToggle">
+                </label>
+
+                <label class="toggle-row">
+                  <div class="toggle-text">
+                    <strong>Auto-Remove Solid Background</strong>
+                    <span>Flood-fills edge background colors for JPGs or non-transparent PNGs.</span>
+                  </div>
+                  <input type="checkbox" class="toggle-input" id="removeBgToggle">
+                </label>
+
+                <div class="sub-control hidden" id="bgTolWrap">
+                  <div class="control-label-row" style="margin-bottom:4px;">
+                    <label for="bgTolRange">Background Tolerance</label>
+                    <span class="control-val" id="bgTolDisplay">28</span>
+                  </div>
+                  <input type="range" id="bgTolRange" min="8" max="70" step="1" value="28">
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary" id="btnDownload">Download Free 300 DPI PNG</button>
+              <p class="download-note" id="downloadMeta">Local PNG · Zero watermark · No sign-up</p>
+            </div>
+
+            <div class="card pro-card">
+              <div class="pro-header">
+                <h3>Pro Pack (Coming Soon)</h3>
+                <span class="pro-price-note">One-time $12.90 · Launch $6.90</span>
+              </div>
+              <div class="pro-actions">
+                <button type="button" class="btn btn-pro" data-pro-feature="Cricut/Silhouette SVG Cut-Line Export">
+                  <span>
+                    Export Cut-Line (.SVG)
+                    <span class="pro-btn-meta">Clean simplified vector path for Cricut &amp; Silhouette</span>
+                  </span>
+                  <span class="pro-tag">Pro</span>
+                </button>
+                <button type="button" class="btn btn-pro" data-pro-feature="Print-Then-Cut Sheet Packing">
+                  <span>
+                    Export Print-Then-Cut Sheet
+                    <span class="pro-btn-meta" id="proSheetMeta">Fits 6 stickers (3.0" × 3.0") on 1 Cricut 6.75"×9.25" sheet</span>
+                  </span>
+                  <span class="pro-tag">Pro</span>
+                </button>
+                <button type="button" class="btn btn-pro" data-pro-feature="Batch 20-PNG ZIP Processing">
+                  <span>
+                    Batch 20 PNGs to .ZIP
+                    <span class="pro-btn-meta">Apply identical 300 DPI border across a sticker pack</span>
+                  </span>
+                  <span class="pro-tag">Pro</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="how-to">
+      <div class="container">
+        <h2>How to Add a Crisp White Border to Any Sticker in 3 Steps</h2>
+        <p class="section-intro">Designed for vinyl die-cut printers, Cricut Print Then Cut, Silhouette Cameo, and Etsy digital sticker packs—without waiting on sluggish desktop software.</p>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <span class="feature-num">1</span>
+            <h3>Drop or Paste Your Artwork</h3>
+            <p>Upload a transparent PNG or WebP (or paste straight from your clipboard). If you drop a JPG with a solid white or colored background, toggle <strong>Auto-Remove Solid Background</strong> to strip the edges locally.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">2</span>
+            <h3>Dial Exact 300 DPI Thickness</h3>
+            <p>Pick your finished sticker size (2", 3", or 4") and set the white outline in inches, millimeters, or pixels. Keep <strong>Cricut-Safe Fill Inner Holes</strong> enabled to prevent unwanted internal cuts inside letters or cup handles.</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-num">3</span>
+            <h3>Download &amp; Print Flat</h3>
+            <p>Save your transparent 300 DPI PNG with zero watermark. Upload directly into Cricut Design Space or Silhouette Studio as a single flattened Print Then Cut image—no Offset calculation needed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <div class="container">
+        <h2>Why Cricut Design Space Offset Lags — And How Local Processing Fixes It</h2>
+        <p class="section-intro">If you regularly cut stickers, you have likely hit the same three bottlenecks inside Design Space's built-in Offset tool. Running the outline step beforehand solves all three.</p>
+        <div class="feature-grid">
+          <div class="feature-card">
+            <h3>No "Infinite Loading" Freezes</h3>
+            <p>Calculating vector offsets on 3000 px PNGs spikes memory and frequently stalls on iPads or 4–8 GB laptops. StickerBorder previews on a lightweight proxy and runs an exact linear-time 2D Euclidean Distance Transform (EDT) locally.</p>
+          </div>
+          <div class="feature-card">
+            <h3>Automatic Inner Hole Filling</h3>
+            <p>Standard offset tools outline every enclosed hole—forcing you to manually hide cutouts with Contour one by one. Our border-seeded flood-fill identifies unreachable interior pockets and fills them solidly in a single pass.</p>
+          </div>
+          <div class="feature-card">
+            <h3>No Preview Bleed or Uploads</h3>
+            <p>Baking the white border into your PNG removes alpha-artifact preview bugs and avoids uploading unreleased shop designs to remote servers. Everything runs in browser RAM and works offline once loaded.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="thickness-chart">
+      <div class="container">
+        <h2>Sticker Border Thickness Reference Chart (300 DPI)</h2>
+        <p class="section-intro">Printing at 300 dots per inch (DPI) lets you convert physical vinyl margins straight into pixels. Use these starting points for clean, durable cuts.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Preset Style</th>
+                <th>Inches</th>
+                <th>Millimeters</th>
+                <th>Pixels @ 300 DPI</th>
+                <th>Best Use Case</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Slim Kiss-Cut</strong></td>
+                <td>0.05"</td>
+                <td>1.3 mm</td>
+                <td>15 px</td>
+                <td>Planner sheets, tiny icons, matte paper sticker books</td>
+              </tr>
+              <tr>
+                <td><strong>Standard Die-Cut</strong></td>
+                <td>0.08"</td>
+                <td>2.0 mm</td>
+                <td>24 px</td>
+                <td>Everyday Cricut Print Then Cut &amp; Silhouette vinyl decals</td>
+              </tr>
+              <tr>
+                <td><strong>Bold Vinyl / Shop</strong></td>
+                <td>0.125"</td>
+                <td>3.2 mm</td>
+                <td>38 px</td>
+                <td>Classic 3" laptop &amp; water-bottle stickers (1/8" bleed look)</td>
+              </tr>
+              <tr>
+                <td><strong>Heavy Waterproof</strong></td>
+                <td>0.18"</td>
+                <td>4.5 mm</td>
+                <td>54 px</td>
+                <td>High-durability bumper stickers, fine typography, multi-part art</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="faq">
+      <div class="container">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Are my sticker images uploaded to a server?</summary>
+            <div class="faq-body">
+              <p>No. All border rendering, background cleanup, and inner hole filling run 100% locally inside your browser using JavaScript and Canvas. Your artwork never leaves your device.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>How do I export a 300 DPI sticker ready for printing?</summary>
+            <div class="faq-body">
+              <p>Select your target longest side (2, 3, or 4 inches) and choose border thickness in inches or millimeters. StickerBorder calculates exact pixel dimensions at 300 DPI (for example, 3 inches equals 900 pixels) and exports a crisp transparent PNG.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Why should I fill inner cutout holes for Cricut or Silhouette?</summary>
+            <div class="faq-body">
+              <p>Letters like O or A and looped handles leave enclosed transparent pockets inside the graphic. Without filling those pockets, Cricut tries to cut inside the sticker. Keeping Cricut-Safe Fill Inner Holes enabled produces one solid outer die-cut silhouette automatically.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Does this work on low-RAM laptops or iPads without lagging?</summary>
+            <div class="faq-body">
+              <p>Yes. Live slider previews use a downscaled working copy with an exact linear-time 2D Euclidean Distance Transform, so adjusting border thickness stays responsive even on modest hardware. Full 300 DPI resolution is rendered only when you click Download.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>How many 3-inch stickers fit on a Cricut Print-Then-Cut sheet?</summary>
+            <div class="faq-body">
+              <p>Inside the standard 6.75 by 9.25 inch Cricut Print-Then-Cut area, six 3-inch stickers fit in a 2 by 3 layout with snug 0.05 inch outer margins and 0.075 inch spacing between stickers. Our tool updates the exact fit count live as you resize.</p>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>What is free versus the upcoming Pro one-time pass?</summary>
+            <div class="faq-body">
+              <p>Single 300 DPI PNG export with white or custom borders, Cricut-safe inner hole filling, solid background cleanup, and scissor cut-guides are completely free with no login and no watermark. The planned Pro one-time pass ($12.90 regular, $6.90 launch waitlist offer, no subscription) covers SVG cut-line export, auto-packed print sheets, and batch ZIP processing.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>© 2026 StickerBorder. Local browser-based sticker outline utility.</div>
+      <div class="footer-links">
+        <a href="./about/">About</a>
+        <a href="./privacy/">Privacy</a>
+        <a href="./terms/">Terms</a>
+        <a href="./refund/">Refund Policy</a>
+        <a href="./contact/">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Early-Bird Pro Waitlist Modal -->
+  <div class="modal-backdrop hidden" id="proModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal">
+      <button type="button" class="modal-close" id="proModalClose" aria-label="Close modal">×</button>
+      <h2 id="proModalTitle">Unlock Pro Pack (Early-Bird Waitlist)</h2>
+      <p class="modal-sub">Requested feature: <strong id="proModalFeatureLabel">SVG Cut-Line Export</strong>. No card charged today — leave your email to lock the launch discount when Pro goes live.</p>
+
+      <div class="price-box">
+        <span class="price-now">$6.90</span>
+        <span class="price-was">$12.90</span>
+        <span class="price-term">One-time · No subscription</span>
+      </div>
+
+      <form id="waitlistForm" novalidate>
+        <div class="form-field">
+          <label for="waitlistEmail">Email address</label>
+          <input type="email" id="waitlistEmail" placeholder="you@example.com" required autocomplete="email">
+        </div>
+
+        <div class="form-field">
+          <label>Which Pro tools do you need most?</label>
+          <div class="check-grid">
+            <label><input type="checkbox" id="featSvg" checked> Cricut/Silhouette SVG Cut-Line Export</label>
+            <label><input type="checkbox" id="featSheet"> Auto-Packed Print-Then-Cut Sheet (6.75"×9.25" / Letter / A4)</label>
+            <label><input type="checkbox" id="featBatch"> Batch Add Border to 20 PNGs (.ZIP)</label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="waitlistSubmit">Reserve Launch Price ($6.90)</button>
+      </form>
+
+      <div class="modal-feedback hidden" id="waitlistFeedback"></div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./engine.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
