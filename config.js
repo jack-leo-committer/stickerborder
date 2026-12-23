@@ -6,8 +6,9 @@ window.SITE_CONFIG = {
   /* Optional analytics IDs — leave empty until domain & properties are created */
   ga4MeasurementId: "",
   clarityProjectId: "",
-  /* Optional Formspree / Web3Forms JSON POST endpoint for Pro Early-Bird waitlist */
-  waitlistEndpoint: "",
+  /* Serverless Cloudflare Pages Functions endpoints ($0 free KV) */
+  waitlistEndpoint: "/api/waitlist",
+  trackEndpoint: "/api/track",
   proPriceRegular: "$12.90",
   proPriceEarlyBird: "$6.90"
 };

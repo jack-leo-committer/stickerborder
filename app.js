@@ -69,6 +69,22 @@
     if (typeof window.gtag === "function") {
       window.gtag("event", name, params || {});
     }
+    if (CFG.trackEndpoint) {
+      try {
+        fetch(CFG.trackEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            event: name,
+            feature: params && params.feature ? String(params.feature) : "",
+            ts: new Date().toISOString()
+          }),
+          keepalive: true
+        }).catch(function () {});
+      } catch (_) {
+        // Ignore non-critical tracking errors
+      }
+    }
   }
 
   /* ---------- DOM cache ---------- */
@@ -597,7 +613,7 @@
           el.waitlistSubmit.textContent = "Reserve Launch Price (" + (CFG.proPriceEarlyBird || "$6.90") + ")";
           if (resp.ok) {
             el.waitlistEmail.value = "";
-            showModalMessage("<strong>You're on the list.</strong> We reserved the " + (CFG.proPriceEarlyBird || "$6.90") + " one-time launch offer and will email you when Pro goes live.");
+            showModalMessage("<strong>You're on the list!</strong> We reserved your " + (CFG.proPriceEarlyBird || "$6.90") + " launch offer.");
           } else {
             showModalMessage('Saved locally on this browser. Backup: <a href="' + mailtoHref + '">send via email app</a>.', false);
           }
@@ -817,6 +833,7 @@
     bindEvents();
     // Render built-in hollow ring badge immediately so Cricut hole-fill shines above the fold
     setSourceCanvas(buildSampleRingBadge(), "sample-hollow-badge", false);
+    trackEvent("page_view", {});
   }
 
   if (document.readyState === "loading") {
