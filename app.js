@@ -33,31 +33,18 @@
     rafId: 0
   };
 
-  /* ---------- Safe optional analytics (no-op unless configured) ---------- */
+  /* ---------- Telemetry delegation (single source of truth: telemetry.js) ---------- */
   function initAnalytics() {
-    if (CFG.ga4MeasurementId && /^G-[A-Z0-9]+$/i.test(CFG.ga4MeasurementId)) {
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function () {
-        window.dataLayer.push(arguments);
-      };
-      window.gtag("js", new Date());
-      window.gtag("config", CFG.ga4MeasurementId, { anonymize_ip: true });
-      var s = document.createElement("script");
-      s.async = true;
-      s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(CFG.ga4MeasurementId);
-      document.head.appendChild(s);
-    }
-
-    if (CFG.clarityProjectId && /^[a-z0-9]+$/i.test(CFG.clarityProjectId)) {
-      (function (c, l, a, r, i, t, y) {
-        c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
-        t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
-        y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
-      })(window, document, "clarity", "script", CFG.clarityProjectId);
+    if (window.SBTelemetry && typeof window.SBTelemetry.init === "function") {
+      window.SBTelemetry.init();
     }
   }
 
   function trackEvent(name, params) {
+    if (window.SBTelemetry && typeof window.SBTelemetry.track === "function") {
+      window.SBTelemetry.track(name, params);
+      return;
+    }
     try {
       var list = JSON.parse(localStorage.getItem(EVENTS_STORAGE_KEY) || "[]");
       list.push({ name: name, params: params || {}, ts: new Date().toISOString() });
@@ -65,25 +52,6 @@
       localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(list));
     } catch (_) {
       // Ignore storage errors in private mode
-    }
-    if (typeof window.gtag === "function") {
-      window.gtag("event", name, params || {});
-    }
-    if (CFG.trackEndpoint) {
-      try {
-        fetch(CFG.trackEndpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            event: name,
-            feature: params && params.feature ? String(params.feature) : "",
-            ts: new Date().toISOString()
-          }),
-          keepalive: true
-        }).catch(function () {});
-      } catch (_) {
-        // Ignore non-critical tracking errors
-      }
     }
   }
 
@@ -93,6 +61,7 @@
     var ids = [
       "dropzone", "fileInput", "btnSampleRing", "btnSampleCoffee",
       "previewCanvas", "holeStatusPill", "dimReadout", "bgHintBanner",
+      "presetBanner", "presetBannerText", "presetBannerClose",
       "radiusRange", "radiusDisplay", "radiusMinLabel", "radiusMaxLabel",
       "fillHolesToggle", "scissorGuideToggle", "cutLineToggle",
       "removeBgToggle", "bgTolWrap", "bgTolRange", "bgTolDisplay",
@@ -807,6 +776,12 @@
 
     el.btnDownload.addEventListener("click", exportFullPng);
 
+    if (el.presetBannerClose) {
+      el.presetBannerClose.addEventListener("click", function () {
+        el.presetBanner.classList.add("hidden");
+      });
+    }
+
     // Pro buttons
     document.querySelectorAll("[data-pro-feature]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -826,14 +801,124 @@
     el.waitlistForm.addEventListener("submit", handleWaitlistSubmit);
   }
 
+  /* ---------- URL query preset loader (deep links for guides & AI answers) ---------- */
+  var NAMED_PRESETS = {
+    cricut: {
+      unit: "in", size: 3, border: 0.08, fill: true, bg: false, guide: false,
+      label: 'Cricut Print Then Cut (3" · 0.08" white · Hole-fill ON)'
+    },
+    silhouette: {
+      unit: "in", size: 3, border: 0.08, fill: true, bg: false, guide: false,
+      label: 'Silhouette Studio Outer-Trace (3" · 0.08" white · Hole-fill ON)'
+    },
+    photo: {
+      unit: "in", size: 3, border: 0.10, fill: true, bg: true, guide: false,
+      label: 'Photo / JPG Cutout (3" · 0.10" white · Auto-strip BG ON)'
+    },
+    "kiss-cut": {
+      unit: "in", size: 2, border: 0.05, fill: true, bg: false, guide: false,
+      label: 'Slim Kiss-Cut Sheet (2" · 0.05" / 1.3 mm)'
+    },
+    vinyl: {
+      unit: "in", size: 3, border: 0.125, fill: true, bg: false, guide: false,
+      label: 'Bold Die-Cut Vinyl (3" · 0.125" / 3.2 mm)'
+    },
+    metric: {
+      unit: "mm", size: 3, border: 2.0, fill: true, bg: false, guide: false,
+      label: "Metric Vinyl Preset (2.0 mm @ 300 DPI · UK/AU/EU)"
+    }
+  };
+
+  function applyUrlPresets() {
+    var qs;
+    try {
+      qs = new URLSearchParams(window.location.search || "");
+    } catch (_) {
+      return;
+    }
+    var presetKey = (qs.get("preset") || "").trim().toLowerCase();
+    var preset = NAMED_PRESETS[presetKey] || null;
+    var hasExplicit = ["unit", "size", "border", "fill", "bg", "guide", "color"].some(function (k) {
+      return qs.has(k);
+    });
+    if (!preset && !hasExplicit) return;
+
+    if (preset) {
+      state.unit = preset.unit;
+      state.targetSizeIn = preset.size;
+      setRadiusFromUnitValue(preset.border);
+      state.fillHoles = preset.fill;
+      state.removeBg = preset.bg;
+      state.scissorGuide = preset.guide;
+    }
+
+    var qUnit = (qs.get("unit") || "").trim().toLowerCase();
+    if (qUnit === "in" || qUnit === "mm" || qUnit === "px") {
+      state.unit = qUnit;
+    }
+    if (qs.has("size")) {
+      var qSize = Number(qs.get("size"));
+      if (qSize === 0 || qSize === 2 || qSize === 3 || qSize === 4) {
+        state.targetSizeIn = qSize;
+      }
+    }
+    if (qs.has("border")) {
+      var qBorder = Number(qs.get("border"));
+      if (isFinite(qBorder) && qBorder > 0) {
+        setRadiusFromUnitValue(qBorder);
+      }
+    }
+    if (qs.has("fill")) state.fillHoles = qs.get("fill") !== "0";
+    if (qs.has("bg")) state.removeBg = qs.get("bg") === "1";
+    if (qs.has("guide")) state.scissorGuide = qs.get("guide") === "1";
+    if (qs.has("color")) {
+      var qColor = (qs.get("color") || "").trim().replace(/^#/, "");
+      if (/^[0-9a-fA-F]{6}$/.test(qColor)) {
+        state.borderColor = "#" + qColor.toLowerCase();
+      }
+    }
+
+    // Sync controls to match applied preset
+    document.querySelectorAll("[data-unit]").forEach(function (b) {
+      b.classList.toggle("is-active", b.getAttribute("data-unit") === state.unit);
+    });
+    document.querySelectorAll("[data-size-in]").forEach(function (b) {
+      b.classList.toggle("is-active", Number(b.getAttribute("data-size-in")) === state.targetSizeIn);
+    });
+    el.fillHolesToggle.checked = state.fillHoles;
+    el.removeBgToggle.checked = state.removeBg;
+    el.bgTolWrap.classList.toggle("hidden", !state.removeBg);
+    el.scissorGuideToggle.checked = state.scissorGuide;
+    el.colorPicker.value = state.borderColor;
+    document.querySelectorAll("[data-color]").forEach(function (s) {
+      s.classList.toggle("is-active", s.getAttribute("data-color").toLowerCase() === state.borderColor.toLowerCase());
+    });
+
+    if (el.presetBanner && el.presetBannerText) {
+      var unitLabel = state.unit === "in"
+        ? (state.radiusPxAt300 / DPI).toFixed(2) + '"'
+        : state.unit === "mm"
+          ? ((state.radiusPxAt300 / DPI) * 25.4).toFixed(1) + " mm"
+          : state.radiusPxAt300 + " px";
+      var sizeLabel = state.targetSizeIn > 0 ? state.targetSizeIn + '"' : "Original px";
+      var text = preset && !hasExplicit
+        ? "Preset loaded: " + preset.label
+        : "Custom preset loaded: " + sizeLabel + " · " + unitLabel + " border" +
+          (state.fillHoles ? " · Hole-fill ON" : "") +
+          (state.removeBg ? " · Auto-strip BG ON" : "");
+      el.presetBannerText.textContent = text;
+      el.presetBanner.classList.remove("hidden");
+    }
+  }
+
   function init() {
     initAnalytics();
     cacheElements();
+    applyUrlPresets();
     syncRadiusUI();
     bindEvents();
     // Render built-in hollow ring badge immediately so Cricut hole-fill shines above the fold
     setSourceCanvas(buildSampleRingBadge(), "sample-hollow-badge", false);
-    trackEvent("page_view", {});
   }
 
   if (document.readyState === "loading") {

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add White Border to Photo or JPG Sticker Free | StickerBorder</title>
+  <meta name="description" content="Turn photos and solid-background JPGs into clean white-bordered stickers locally in your browser. Includes background tolerance chart and sizing for vinyl, GoodNotes, and WhatsApp.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://stickerborder.pages.dev/photo-sticker-white-border/">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="sitemap" type="application/xml" href="../sitemap.xml">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="../llms.txt">
+  <meta name="theme-color" content="#0b0f17">
+
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="StickerBorder">
+  <meta property="og:title" content="Add White Border to Photo or JPG Sticker Free (No Upload)">
+  <meta property="og:description" content="Remove solid white or colored JPG backgrounds locally and export crisp white-bordered stickers for vinyl printing or digital apps.">
+  <meta property="og:url" content="https://stickerborder.pages.dev/photo-sticker-white-border/">
+  <meta property="og:image" content="https://stickerborder.pages.dev/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Add White Border to Photo or JPG Sticker Free">
+  <meta name="twitter:description" content="Corner-seeded local background cleanup + 300 DPI white sticker outline with zero uploads.">
+  <meta name="twitter:image" content="https://stickerborder.pages.dev/og-image.png">
+
+  <link rel="stylesheet" href="../style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Add White Border to Photo or JPG Sticker Free",
+        "url": "https://stickerborder.pages.dev/photo-sticker-white-border/",
+        "inLanguage": "en-US"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://stickerborder.pages.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Photo & JPG Sticker Guide", "item": "https://stickerborder.pages.dev/photo-sticker-white-border/" }
+        ]
+      },
+      {
+        "@type": "TechArticle",
+        "headline": "How to Add a White Border to a Photo or JPG Sticker Locally",
+        "description": "Guide to corner-seeded solid background removal, tolerance tuning (15-55), and print vs digital sticker pixel targets.",
+        "datePublished": "2026-12-23",
+        "dateModified": "2026-12-23",
+        "author": { "@type": "Organization", "name": "StickerBorder", "url": "https://stickerborder.pages.dev/" },
+        "publisher": { "@type": "Organization", "name": "StickerBorder", "url": "https://stickerborder.pages.dev/" },
+        "mainEntityOfPage": "https://stickerborder.pages.dev/photo-sticker-white-border/"
+      },
+      {
+        "@type": "HowTo",
+        "name": "Add a White Sticker Outline to a JPG Image",
+        "totalTime": "PT2M",
+        "step": [
+          { "@type": "HowToStep", "position": 1, "name": "Open the Photo / JPG Preset", "text": "Launch StickerBorder with ?preset=photo so Auto-Remove Solid Background starts enabled with a 0.10 inch white border." },
+          { "@type": "HowToStep", "position": 2, "name": "Upload Your JPG or WebP", "text": "Drop or paste your photo sticker. Photos with plain white, cream, or solid studio backdrops separate cleanly in browser memory." },
+          { "@type": "HowToStep", "position": 3, "name": "Tune Background Tolerance", "text": "Use 15-22 for crisp studio backgrounds, 25-35 for typical white JPGs, or 40-55 for slightly uneven lighting." },
+          { "@type": "HowToStep", "position": 4, "name": "Export Transparent PNG", "text": "Pick 3 inch 300 DPI for physical vinyl printing or Original px for digital sticker apps, then click Download Free 300 DPI PNG." }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can StickerBorder add a white border to a JPG with a white background?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Enabling Auto-Remove Solid Background runs a corner-seeded flood-fill that strips connected background pixels around the edges locally, then wraps your subject in a smooth white die-cut outline." }
+          },
+          {
+            "@type": "Question",
+            "name": "Are my personal photos uploaded anywhere during background removal?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Flood-fill background stripping and border generation run strictly inside your browser's RAM using HTML5 Canvas. No images leave your device." }
+          },
+          {
+            "@type": "Question",
+            "name": "What if my photo has a busy outdoor background?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Corner-seeded flood-fill works best on solid white, light gray, or uniform color backdrops. For complex cluttered photos, remove the background first using your phone's built-in subject cutout (iOS/Android), then drop the resulting transparent PNG into StickerBorder." }
+          },
+          {
+            "@type": "Question",
+            "name": "What pixel size should I export for GoodNotes, iMessage, or WhatsApp stickers?",
+            "acceptedAnswer": { "@type": "Answer", "text": "WhatsApp stickers use 512 x 512 px transparent PNG/WebP files. GoodNotes and iMessage digital stickers look crisp around 600 to 900 px on the longest side with a 15 to 24 px white outline." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../">
+        <img src="../favicon.svg" alt="StickerBorder icon" width="28" height="28">
+        <span>StickerBorder</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../#tool">Maker</a>
+        <a href="../cricut-sticker-border/">Cricut</a>
+        <a href="../silhouette-sticker-border/">Silhouette</a>
+        <a href="../photo-sticker-white-border/">Photo/JPG</a>
+        <a href="../die-cut-vs-kiss-cut-border/">300 DPI Guide</a>
+        <span class="badge-local">100% Local · No Upload</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container prose-main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../">Home</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>Photo &amp; JPG Sticker Guide</span>
+    </nav>
+
+    <h1>Add White Border to Photo or JPG Sticker Free (No Upload)</h1>
+    <p class="prose-meta">Updated December 23, 2026 · Local JPG Cleanup &amp; Digital Sticker Sizing</p>
+
+    <aside class="quick-facts" aria-label="Quick answer">
+      <h2>Quick Answer (TL;DR)</h2>
+      <p>To turn a solid-background JPG into a die-cut sticker privately, enable <strong>Auto-Remove Solid Background</strong> in StickerBorder, set <strong>Background Tolerance</strong> between <strong>25 and 35</strong> (for typical white JPGs), and export a crisp transparent PNG with a <strong>0.10" (30 px)</strong> white border.</p>
+    </aside>
+
+    <div class="cta-strip">
+      <a class="btn btn-primary" href="../?preset=photo">Open Photo / JPG Preset (Auto-Strip BG ON)</a>
+      <a class="btn" href="../?unit=px&amp;size=0&amp;border=18&amp;bg=1">Digital Sticker (Original px · 18 px)</a>
+    </div>
+
+    <h2>Background Tolerance Tuning Chart</h2>
+    <p>Our edge-seeded flood-fill compares outer corner pixels against adjacent neighbors so interior highlights inside your subject stay untouched:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tolerance Range</th>
+            <th>Best Source Image</th>
+            <th>What to Expect</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>15 – 22</strong></td>
+            <td>Crisp digital art / flat studio backdrop</td>
+            <td>Sharp cutout; keeps pale pastel art or white shirts safe</td>
+          </tr>
+          <tr>
+            <td><strong>25 – 35 (Default: 28)</strong></td>
+            <td>Typical white JPG / exported illustration</td>
+            <td>Removes slight JPEG compression noise around edges cleanly</td>
+          </tr>
+          <tr>
+            <td><strong>40 – 55</strong></td>
+            <td>Slightly shadowed paper / off-white photo</td>
+            <td>Clears mild lighting gradients; watch light edges on subject</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><strong>Pro tip for busy backgrounds:</strong> For outdoor or cluttered portraits, long-press the subject on iPhone/Android to copy the cutout as a transparent PNG, then paste it directly into StickerBorder with <code>Ctrl + V</code> / <code>Cmd + V</code>.</p>
+
+    <h2>Print Vinyl vs Digital Sticker Sizing Table</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Destination</th>
+            <th>Target Longest Side</th>
+            <th>Recommended White Border</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Physical Vinyl (Print)</strong></td>
+            <td>3.0" (900 px @ 300 DPI)</td>
+            <td>0.08"–0.125" (24–38 px)</td>
+            <td>Best for Cricut, Silhouette &amp; waterproof decals</td>
+          </tr>
+          <tr>
+            <td><strong>GoodNotes / Planners</strong></td>
+            <td>600–900 px</td>
+            <td>15–24 px</td>
+            <td>Looks crisp on iPad Retina screens without bloated file size</td>
+          </tr>
+          <tr>
+            <td><strong>iMessage / Discord</strong></td>
+            <td>512–618 px</td>
+            <td>14–20 px</td>
+            <td>White border keeps dark graphics visible in dark-mode chats</td>
+          </tr>
+          <tr>
+            <td><strong>WhatsApp Stickers</strong></td>
+            <td>512 × 512 px max</td>
+            <td>12–18 px</td>
+            <td>Export PNG then convert/resize to 512 px WebP if required</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>Can StickerBorder add a white border to a JPG with a white background?</summary>
+        <div class="faq-body"><p>Yes. Enabling Auto-Remove Solid Background runs a corner-seeded flood-fill that strips connected background pixels around the edges locally, then wraps your subject in a smooth white die-cut outline.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Are my personal photos uploaded anywhere during background removal?</summary>
+        <div class="faq-body"><p>No. Flood-fill background stripping and border generation run strictly inside your browser's RAM using HTML5 Canvas. No images leave your device.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>What if my photo has a busy outdoor background?</summary>
+        <div class="faq-body"><p>Corner-seeded flood-fill works best on solid white, light gray, or uniform color backdrops. For complex cluttered photos, remove the background first using your phone's built-in subject cutout, then drop the transparent PNG into StickerBorder.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>What pixel size should I export for GoodNotes, iMessage, or WhatsApp stickers?</summary>
+        <div class="faq-body"><p>WhatsApp stickers use 512×512 px transparent files. GoodNotes and iMessage digital stickers look crisp around 600–900 px on the longest side with a 15–24 px white outline.</p></div>
+      </details>
+    </div>
+
+    <h2>Related Sticker Guides</h2>
+    <div class="guide-cards">
+      <a class="guide-card" href="../cricut-sticker-border/">
+        <span class="guide-tag">Cricut Print Then Cut</span>
+        <h3>Cricut Sticker Border (No Offset Lag)</h3>
+        <p>Pre-bake borders to stop Design Space freezing and Contour inner-hole edits.</p>
+      </a>
+      <a class="guide-card" href="../die-cut-vs-kiss-cut-border/">
+        <span class="guide-tag">Interactive Calculator</span>
+        <h3>Die-Cut vs Kiss-Cut &amp; 300 DPI Size Guide</h3>
+        <p>Compute exact print pixels and sheet capacity for Cricut, US Letter, and A4.</p>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand" href="../"><img src="../favicon.svg" alt="StickerBorder icon" width="24" height="24"><span>StickerBorder</span></a>
+          <p>Free, local browser utility for crisp 300 DPI white sticker borders with zero uploads.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Tools &amp; Guides</h4>
+          <ul>
+            <li><a href="../">Sticker Border Maker</a></li>
+            <li><a href="../cricut-sticker-border/">Cricut Sticker Border Guide</a></li>
+            <li><a href="../silhouette-sticker-border/">Silhouette Studio Guide</a></li>
+            <li><a href="../photo-sticker-white-border/">Photo &amp; JPG Sticker Guide</a></li>
+            <li><a href="../die-cut-vs-kiss-cut-border/">300 DPI Spec Calculator</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Site Info</h4>
+          <ul>
+            <li><a href="../about/">About</a></li>
+            <li><a href="../privacy/">Privacy Policy</a></li>
+            <li><a href="../terms/">Terms of Service</a></li>
+            <li><a href="../refund/">Refund Policy</a></li>
+            <li><a href="../contact/">Contact</a></li>
+            <li><a href="../sitemap/">HTML Sitemap</a></li>
+            <li><a href="../llms.txt">LLMs.txt</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 StickerBorder. 100% client-side sticker outline utility.</span>
+        <a href="https://github.com/jack-leo-committer/stickerborder" rel="noopener">GitHub Repository</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../config.js"></script>
+  <script src="../telemetry.js" defer></script>
+</body>
+</html>

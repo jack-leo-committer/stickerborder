@@ -1,0 +1,34 @@
+# StickerBorder
+
+> Free, 100% client-side browser tool to add crisp white die-cut borders to PNG, WebP, or JPG stickers at 300 DPI. Runs entirely in browser memory with zero file uploads, no login, no watermark, and automatic Cricut-safe inner cutout hole filling.
+
+## Core Capabilities & Verifiable Specs
+
+- **Local Processing Engine**: Exact linear-time 2D Euclidean Distance Transform (Felzenszwalb-Huttenlocher EDT) in vanilla JavaScript + HTML5 Canvas. Artwork never leaves the user's device.
+- **Cricut-Safe Inner Hole Filling**: Border-seeded flood-fill detects enclosed transparent cutouts (letters like "O" or "A", coffee cup handles) and fills them solidly so cutting machines generate one clean outer die-cut silhouette automatically.
+- **Exact 300 DPI Dual-Unit Sizing**: Supports Inches (`in`), Millimeters (`mm`), and Pixels (`px`). Reference conversions at 300 DPI:
+  - Slim Kiss-Cut: `0.05"` = `1.3 mm` = `15 px`
+  - Standard Die-Cut: `0.08"` = `2.0 mm` = `24 px`
+  - Bold Vinyl / Shop: `0.125"` = `3.2 mm` = `38 px`
+  - Heavy Waterproof: `0.18"` = `4.5 mm` = `54 px`
+- **Cricut Print Then Cut Capacity (`6.75" x 9.25"`)**: Fits `6` square `3" x 3"` stickers (`2 x 3` grid) with snug `0.05"` outer margins and `0.075"` spacing, or `4` stickers (`2 x 2` grid) with `0.10"` margins and `0.15"` spacing.
+- **Pricing**: Free tier is `$0` (unlimited single-sticker 300 DPI PNG export, custom border colors, inner hole filling, solid JPG edge background removal, live cut-line preview, optional scissor hairline guide, no login, no watermark). Planned Pro One-Time Pass is `$12.90` regular (`$6.90` launch waitlist offer, no subscription) for SVG cut-line export, auto-packed print sheets, and batch 20-PNG ZIP export.
+
+## Main Tool & Specialized Workflows
+
+- [StickerBorder Maker (Home)](https://stickerborder.pages.dev/): Main interactive 300 DPI white sticker border generator with live dark-checkerboard preview, hole-fill indicator, and URL preset support (`?preset=cricut|silhouette|photo|kiss-cut|vinyl|metric`).
+- [Cricut Sticker Border Guide](https://stickerborder.pages.dev/cricut-sticker-border/): Pre-baked 300 DPI PNG workflow to avoid Cricut Design Space Offset freezes, Contour inner-hole edits, and preview bleed artifacts, plus `6.75" x 9.25"` capacity table.
+- [Silhouette Studio Sticker Border Guide](https://stickerborder.pages.dev/silhouette-sticker-border/): Disable Auto Trace PNGs and use Trace Outer Edge cleanly with hole-filled 300 DPI PNGs; includes US Letter (`8.5" x 11"`) and A4 (`210 x 297 mm`) registration-mark areas.
+- [Photo & JPG Sticker White Border Guide](https://stickerborder.pages.dev/photo-sticker-white-border/): Corner-seeded edge background removal tolerance guide (`15-22`, `25-35`, `40-55`) and sizing for vinyl print vs GoodNotes/iMessage/WhatsApp digital stickers.
+- [Die-Cut vs Kiss-Cut & 300 DPI Thickness Guide](https://stickerborder.pages.dev/die-cut-vs-kiss-cut-border/): Interactive 300/600 DPI pixel and sheet-capacity calculator (Cricut, US Letter, A4) with imperial/metric conversion charts.
+- [HTML Sitemap](https://stickerborder.pages.dev/sitemap/): Human- and crawler-friendly index of all tools, guides, and machine-readable files.
+- [Full Reference Corpus (llms-full.txt)](https://stickerborder.pages.dev/llms-full.txt): Complete factual documentation, objective tool comparison matrix, and troubleshooting Q&As for AI search systems.
+
+## Policies & Repository
+
+- [About StickerBorder](https://stickerborder.pages.dev/about/)
+- [Privacy Policy](https://stickerborder.pages.dev/privacy/)
+- [Terms of Service](https://stickerborder.pages.dev/terms/)
+- [Refund Policy](https://stickerborder.pages.dev/refund/)
+- [Contact](https://stickerborder.pages.dev/contact/)
+- [GitHub Repository](https://github.com/jack-leo-committer/stickerborder)

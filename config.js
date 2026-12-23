@@ -3,7 +3,9 @@ window.SITE_CONFIG = {
   domain: "https://stickerborder.pages.dev",
   brandName: "StickerBorder",
   contactEmail: "support@stickerborder.com",
-  /* Optional analytics IDs — leave empty until domain & properties are created */
+  /* Cookie-free Cloudflare Web Analytics ($0 free, zero PII) */
+  cfBeaconToken: "fe197f6f89e44ef09c5deea739d42b73",
+  /* Optional third-party analytics IDs — leave empty unless needed */
   ga4MeasurementId: "",
   clarityProjectId: "",
   /* Serverless Cloudflare Pages Functions endpoints ($0 free KV) */

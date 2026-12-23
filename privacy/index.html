@@ -4,11 +4,46 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Privacy Policy | StickerBorder</title>
-  <meta name="description" content="StickerBorder processes all sticker images 100% locally in your browser. Artwork is never uploaded to our servers. Read how waitlist emails and analytics are handled.">
+  <meta name="description" content="StickerBorder processes all sticker images 100% locally in your browser. Artwork is never uploaded to our servers. Read how waitlist emails and anonymous analytics are handled.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="https://stickerborder.pages.dev/privacy/">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="sitemap" type="application/xml" href="../sitemap.xml">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="../llms.txt">
   <meta name="theme-color" content="#0b0f17">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="StickerBorder">
+  <meta property="og:title" content="Privacy Policy | StickerBorder">
+  <meta property="og:description" content="100% local image processing with zero artwork uploads and privacy-first analytics.">
+  <meta property="og:url" content="https://stickerborder.pages.dev/privacy/">
+  <meta property="og:image" content="https://stickerborder.pages.dev/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://stickerborder.pages.dev/og-image.png">
   <link rel="stylesheet" href="../style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Privacy Policy",
+        "url": "https://stickerborder.pages.dev/privacy/",
+        "inLanguage": "en-US"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://stickerborder.pages.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Privacy Policy", "item": "https://stickerborder.pages.dev/privacy/" }
+        ]
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
   <header class="site-header">
@@ -19,15 +54,21 @@
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="../#tool">Maker</a>
-        <a href="../#thickness-chart">300 DPI Chart</a>
-        <a href="../#faq">FAQ</a>
+        <a href="../cricut-sticker-border/">Cricut</a>
+        <a href="../silhouette-sticker-border/">Silhouette</a>
+        <a href="../photo-sticker-white-border/">Photo/JPG</a>
+        <a href="../die-cut-vs-kiss-cut-border/">300 DPI Guide</a>
         <a href="../contact/">Contact</a>
       </nav>
     </div>
   </header>
 
   <main class="container prose-main">
-    <a class="back-link" href="../">← Back to StickerBorder Maker</a>
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../">Home</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>Privacy Policy</span>
+    </nav>
     <h1>Privacy Policy</h1>
     <p class="prose-meta">Effective date: December 23, 2026</p>
 
@@ -44,8 +85,8 @@
     <h2>3. Voluntary Waitlist &amp; Email Inquiries</h2>
     <p>If you voluntarily submit your email address to join the Pro Pack early-bird waitlist or contact us at <a href="mailto:support@stickerborder.com">support@stickerborder.com</a>, we use your email solely to notify you about the requested launch update or reply to your message. We do not sell or share email lists with third-party advertisers.</p>
 
-    <h2>4. Analytics</h2>
-    <p>When deployed in production, StickerBorder may use privacy-respecting web analytics (such as Google Analytics 4 with IP anonymization or Microsoft Clarity) strictly to understand aggregated page visits, device compatibility, and feature usage. No image content is ever included in analytics events.</p>
+    <h2>4. Privacy-First Analytics</h2>
+    <p>StickerBorder uses lightweight, cookie-free aggregate measurement to understand site health and feature demand: (a) anonymous daily aggregate counters stored in Cloudflare KV (counting event totals such as page views, uploads, exports, and Pro interest clicks, plus country code, page path, and external referrer hostname only — zero IP addresses, zero cookies, zero artwork data); and (b) when enabled, cookie-free Cloudflare Web Analytics for Core Web Vitals and aggregated traffic trends.</p>
 
     <h2>5. Third-Party Hosting</h2>
     <p>Static files for this site are delivered through Cloudflare Pages, which may process standard server connection metadata (such as IP address and user agent) according to Cloudflare's privacy policy for security and delivery.</p>
@@ -55,16 +96,42 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>© 2026 StickerBorder. Local browser-based sticker outline utility.</div>
-      <div class="footer-links">
-        <a href="../about/">About</a>
-        <a href="./">Privacy</a>
-        <a href="../terms/">Terms</a>
-        <a href="../refund/">Refund Policy</a>
-        <a href="../contact/">Contact</a>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand" href="../"><img src="../favicon.svg" alt="StickerBorder icon" width="24" height="24"><span>StickerBorder</span></a>
+          <p>Free, local browser utility for crisp 300 DPI white sticker borders with zero uploads.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Tools &amp; Guides</h4>
+          <ul>
+            <li><a href="../">Sticker Border Maker</a></li>
+            <li><a href="../cricut-sticker-border/">Cricut Sticker Border Guide</a></li>
+            <li><a href="../silhouette-sticker-border/">Silhouette Studio Guide</a></li>
+            <li><a href="../photo-sticker-white-border/">Photo &amp; JPG Sticker Guide</a></li>
+            <li><a href="../die-cut-vs-kiss-cut-border/">300 DPI Spec Calculator</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Site Info</h4>
+          <ul>
+            <li><a href="../about/">About</a></li>
+            <li><a href="./">Privacy Policy</a></li>
+            <li><a href="../terms/">Terms of Service</a></li>
+            <li><a href="../refund/">Refund Policy</a></li>
+            <li><a href="../contact/">Contact</a></li>
+            <li><a href="../sitemap/">HTML Sitemap</a></li>
+            <li><a href="../llms.txt">LLMs.txt</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 StickerBorder. 100% client-side sticker outline utility.</span>
+        <a href="https://github.com/jack-leo-committer/stickerborder" rel="noopener">GitHub Repository</a>
       </div>
     </div>
   </footer>
+  <script src="../config.js"></script>
+  <script src="../telemetry.js" defer></script>
 </body>
 </html>

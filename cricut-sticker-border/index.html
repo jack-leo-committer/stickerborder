@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add White Border to Sticker for Cricut (No Lag) | StickerBorder</title>
+  <meta name="description" content="Fix Cricut Design Space Offset freezing, inner-hole Contour edits, and preview bleed artifacts. Bake a hole-filled 300 DPI white sticker border locally with zero uploads.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://stickerborder.pages.dev/cricut-sticker-border/">
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="sitemap" type="application/xml" href="../sitemap.xml">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="../llms.txt">
+  <meta name="theme-color" content="#0b0f17">
+
+  <meta property="og:type" content="article">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="StickerBorder">
+  <meta property="og:title" content="Add White Border to Sticker for Cricut (No Offset Lag)">
+  <meta property="og:description" content="Pre-bake crisp 300 DPI white borders with automatic inner hole filling so Cricut Print Then Cut skips heavy Offset math.">
+  <meta property="og:url" content="https://stickerborder.pages.dev/cricut-sticker-border/">
+  <meta property="og:image" content="https://stickerborder.pages.dev/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Add White Border to Sticker for Cricut (No Offset Lag)">
+  <meta name="twitter:description" content="Fix Cricut Offset freezes and Contour holes by exporting a flattened 300 DPI white-bordered PNG locally.">
+  <meta name="twitter:image" content="https://stickerborder.pages.dev/og-image.png">
+
+  <link rel="stylesheet" href="../style.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "name": "Add White Border to Sticker for Cricut (No Lag)",
+        "url": "https://stickerborder.pages.dev/cricut-sticker-border/",
+        "inLanguage": "en-US"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://stickerborder.pages.dev/" },
+          { "@type": "ListItem", "position": 2, "name": "Cricut Sticker Border Guide", "item": "https://stickerborder.pages.dev/cricut-sticker-border/" }
+        ]
+      },
+      {
+        "@type": "TechArticle",
+        "headline": "How to Add a White Sticker Border for Cricut Without Offset Lag",
+        "description": "Technical guide covering Design Space Offset freezes, Contour inner-hole filling, preview bleed fixes, and 6.75 x 9.25 inch sheet capacity math.",
+        "datePublished": "2026-12-23",
+        "dateModified": "2026-12-23",
+        "author": { "@type": "Organization", "name": "StickerBorder", "url": "https://stickerborder.pages.dev/" },
+        "publisher": { "@type": "Organization", "name": "StickerBorder", "url": "https://stickerborder.pages.dev/" },
+        "mainEntityOfPage": "https://stickerborder.pages.dev/cricut-sticker-border/"
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to Prepare a Cricut Print Then Cut Sticker With a White Border",
+        "totalTime": "PT2M",
+        "step": [
+          { "@type": "HowToStep", "position": 1, "name": "Launch the Cricut Preset", "text": "Open StickerBorder with the Cricut preset (3 inch longest side, 0.08 inch white border, Fill Inner Holes enabled)." },
+          { "@type": "HowToStep", "position": 2, "name": "Drop Your Sticker Artwork", "text": "Upload or paste your PNG, WebP, or JPG. Toggle Auto-Remove Solid Background only if your source has an opaque edge background." },
+          { "@type": "HowToStep", "position": 3, "name": "Confirm Solid Outer Cut Preview", "text": "Check that the dashed cyan preview line traces only the outside perimeter with interior holes filled solid white." },
+          { "@type": "HowToStep", "position": 4, "name": "Upload Flat Into Cricut Design Space", "text": "Download the 300 DPI transparent PNG and upload it directly as a Print Then Cut graphic — skip the Offset tool and Contour cleanup." }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does Cricut Design Space Offset keep spinning forever?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Design Space computes vector offsets on full-resolution transparent edges in real time, which spikes memory on iPads and 4-8 GB laptops. Adding the white border to a 300 DPI PNG beforehand removes that calculation completely." }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I stop Cricut from cutting inside letters like O or A?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Keep Cricut-Safe Fill Inner Holes enabled in StickerBorder. Our border-seeded flood-fill closes interior transparent pockets automatically so your blade cuts one solid outer die-cut shape." }
+          },
+          {
+            "@type": "Question",
+            "name": "What white border thickness works best for Cricut Print Then Cut?",
+            "acceptedAnswer": { "@type": "Answer", "text": "A 0.08 inch (2.0 mm / 24 px at 300 DPI) white border is the reliable everyday standard for vinyl stickers. Increase to 0.125 inch (3.2 mm / 38 px) for bold 3-inch water-bottle decals or slight print-then-cut calibration tolerance." }
+          },
+          {
+            "@type": "Question",
+            "name": "How many 3-inch stickers fit on a 6.75 by 9.25 inch Cricut sheet?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Six 3-inch stickers fit in a 2 by 3 grid when using snug 0.05 inch outer margins and 0.075 inch spacing. With looser 0.10 inch margins and 0.15 inch spacing, four stickers fit comfortably in a 2 by 2 grid (9.50 inches exceeds 9.25 inches)." }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do my Cricut uploads show weird color bleeding inside the white border?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Some Design Space builds render a temporary artifact glitch when previewing separate Offset layers. Flattening the white border directly into your transparent 300 DPI PNG avoids the separate Offset layer entirely." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../">
+        <img src="../favicon.svg" alt="StickerBorder icon" width="28" height="28">
+        <span>StickerBorder</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="../#tool">Maker</a>
+        <a href="../cricut-sticker-border/">Cricut</a>
+        <a href="../silhouette-sticker-border/">Silhouette</a>
+        <a href="../photo-sticker-white-border/">Photo/JPG</a>
+        <a href="../die-cut-vs-kiss-cut-border/">300 DPI Guide</a>
+        <span class="badge-local">100% Local · No Upload</span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container prose-main">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="../">Home</a>
+      <span class="breadcrumb-sep">/</span>
+      <span>Cricut Sticker Border Guide</span>
+    </nav>
+
+    <h1>Add White Border to Sticker for Cricut (No Design Space Lag)</h1>
+    <p class="prose-meta">Updated December 23, 2026 · Print Then Cut Workflow</p>
+
+    <aside class="quick-facts" aria-label="Quick answer">
+      <h2>Quick Answer (TL;DR)</h2>
+      <p>The fastest way to avoid Cricut Design Space Offset freezes, manual Contour hole hiding, and preview bleed artifacts is to bake a solid white border into a <strong>flattened 300 DPI transparent PNG before uploading</strong>. Use <strong>0.08" (2.0 mm / 24 px)</strong> for everyday decals with <strong>Fill Inner Holes ON</strong>.</p>
+    </aside>
+
+    <div class="cta-strip">
+      <a class="btn btn-primary" href="../?preset=cricut">Open Maker with Cricut Preset (3" · 0.08" · Hole-Fill ON)</a>
+      <a class="btn" href="../?preset=vinyl">Bold 3" Vinyl (0.125")</a>
+    </div>
+
+    <h2>3 Cricut Design Space Bottlenecks — Solved Locally</h2>
+    <ul>
+      <li><strong>Infinite Offset loading spinner:</strong> Large transparent PNGs force heavy vector offset math inside Design Space, frequently stalling on iPads or 4–8 GB laptops. StickerBorder previews on a lightweight proxy and computes the exact 2D Euclidean Distance Transform locally in milliseconds.</li>
+      <li><strong>Unwanted inner cutouts (Contour trap):</strong> Letters such as <code>O</code>, <code>A</code>, or looped coffee-cup handles contain interior transparent gaps. Enabling <strong>Cricut-Safe Fill Inner Holes</strong> closes enclosed gaps solidly in one pass so you skip clicking Contour manually.</li>
+      <li><strong>"Original" preview color bleed glitch:</strong> Flattening artwork and white border into a single 300 DPI PNG removes the stacked Offset layer before import, keeping crisp edges on Print Then Cut previews.</li>
+    </ul>
+
+    <h2>4-Step Cricut Print Then Cut Workflow</h2>
+    <ol>
+      <li>Click <a href="../?preset=cricut">Open Maker with Cricut Preset</a> (sets 3" longest side, 0.08" white border, and Fill Inner Holes ON).</li>
+      <li>Drop or paste your PNG, WebP, or JPG. If the image has a solid white or colored background, enable <strong>Auto-Remove Solid Background</strong>.</li>
+      <li>Inspect the dashed cyan preview line: verify it traces only the outer perimeter and shows <code>Internal cutout holes auto-filled</code>.</li>
+      <li>Click <strong>Download Free 300 DPI PNG</strong> and upload it to Cricut Design Space as a flat Print Then Cut image. No Offset step needed.</li>
+    </ol>
+
+    <h2>Exact Cricut Print Then Cut Sheet Capacity (6.75" × 9.25")</h2>
+    <p>When planning stickers inside the standard 6.75" × 9.25" printable area, spacing assumptions change real yield sharply:</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Sticker Size</th>
+            <th>Snug Grid (0.05" margin / 0.075" gap)</th>
+            <th>Comfortable Grid (0.10" margin / 0.15" gap)</th>
+            <th>Recommended Border @ 300 DPI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>2.0" × 2.0"</strong></td>
+            <td>12 stickers (3 × 4)</td>
+            <td>12 stickers (3 × 4)</td>
+            <td>0.05"–0.08" (15–24 px)</td>
+          </tr>
+          <tr>
+            <td><strong>3.0" × 3.0"</strong></td>
+            <td>6 stickers (2 × 3)</td>
+            <td>4 stickers (2 × 2 · 9.50" &gt; 9.25")</td>
+            <td>0.08"–0.125" (24–38 px)</td>
+          </tr>
+          <tr>
+            <td><strong>4.0" × 4.0"</strong></td>
+            <td>2 stickers (1 × 2)</td>
+            <td>2 stickers (1 × 2)</td>
+            <td>0.125" (38 px)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Need custom width/height math for US Letter or A4 sheets? Try the <a href="../die-cut-vs-kiss-cut-border/">interactive 300 DPI spec calculator</a>.</p>
+
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>Why does Cricut Design Space Offset keep spinning forever?</summary>
+        <div class="faq-body"><p>Design Space computes vector offsets on full-resolution transparent edges in real time, which spikes memory on iPads and 4–8 GB laptops. Adding the white border to a 300 DPI PNG beforehand removes that calculation completely.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>How do I stop Cricut from cutting inside letters like O or A?</summary>
+        <div class="faq-body"><p>Keep Cricut-Safe Fill Inner Holes enabled in StickerBorder. Our border-seeded flood-fill closes interior transparent pockets automatically so your blade cuts one solid outer die-cut shape.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>What white border thickness works best for Cricut Print Then Cut?</summary>
+        <div class="faq-body"><p>A 0.08" (2.0 mm / 24 px at 300 DPI) white border is the reliable everyday standard for vinyl stickers. Increase to 0.125" (3.2 mm / 38 px) for bold 3-inch water-bottle decals or slight calibration tolerance.</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>How many 3-inch stickers fit on a 6.75 by 9.25 inch Cricut sheet?</summary>
+        <div class="faq-body"><p>Six 3-inch stickers fit in a 2×3 grid with snug 0.05" outer margins and 0.075" spacing. With looser 0.10" margins and 0.15" spacing, four fit in a 2×2 grid because 9.50" exceeds 9.25".</p></div>
+      </details>
+      <details class="faq-item">
+        <summary>Why do my Cricut uploads show weird color bleeding inside the white border?</summary>
+        <div class="faq-body"><p>Some Design Space builds render a temporary artifact glitch when previewing separate Offset layers. Flattening the white border directly into your transparent 300 DPI PNG avoids the separate Offset layer entirely.</p></div>
+      </details>
+    </div>
+
+    <h2>Related Sticker Guides</h2>
+    <div class="guide-cards">
+      <a class="guide-card" href="../silhouette-sticker-border/">
+        <span class="guide-tag">Silhouette Cameo</span>
+        <h3>Silhouette Studio Outer-Trace Workflow</h3>
+        <p>Disable Auto Trace PNGs and trace clean outer vinyl cut lines on Letter or A4 sheets.</p>
+      </a>
+      <a class="guide-card" href="../die-cut-vs-kiss-cut-border/">
+        <span class="guide-tag">Interactive Calculator</span>
+        <h3>Die-Cut vs Kiss-Cut &amp; 300 DPI Size Guide</h3>
+        <p>Calculate exact pixel dimensions and sheet yields across Cricut, US Letter, and A4.</p>
+      </a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand" href="../"><img src="../favicon.svg" alt="StickerBorder icon" width="24" height="24"><span>StickerBorder</span></a>
+          <p>Free, local browser utility for crisp 300 DPI white sticker borders with zero uploads.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Tools &amp; Guides</h4>
+          <ul>
+            <li><a href="../">Sticker Border Maker</a></li>
+            <li><a href="../cricut-sticker-border/">Cricut Sticker Border Guide</a></li>
+            <li><a href="../silhouette-sticker-border/">Silhouette Studio Guide</a></li>
+            <li><a href="../photo-sticker-white-border/">Photo &amp; JPG Sticker Guide</a></li>
+            <li><a href="../die-cut-vs-kiss-cut-border/">300 DPI Spec Calculator</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Site Info</h4>
+          <ul>
+            <li><a href="../about/">About</a></li>
+            <li><a href="../privacy/">Privacy Policy</a></li>
+            <li><a href="../terms/">Terms of Service</a></li>
+            <li><a href="../refund/">Refund Policy</a></li>
+            <li><a href="../contact/">Contact</a></li>
+            <li><a href="../sitemap/">HTML Sitemap</a></li>
+            <li><a href="../llms.txt">LLMs.txt</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 StickerBorder. 100% client-side sticker outline utility.</span>
+        <a href="https://github.com/jack-leo-committer/stickerborder" rel="noopener">GitHub Repository</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../config.js"></script>
+  <script src="../telemetry.js" defer></script>
+</body>
+</html>

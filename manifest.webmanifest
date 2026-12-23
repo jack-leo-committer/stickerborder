@@ -1,0 +1,16 @@
+{
+  "name": "StickerBorder — 300 DPI White Sticker Border Maker",
+  "short_name": "StickerBorder",
+  "description": "Free local browser tool to add crisp white die-cut borders to PNG, WebP, or JPG stickers at 300 DPI with automatic Cricut-safe inner hole filling.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

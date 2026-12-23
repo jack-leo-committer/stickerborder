@@ -1,0 +1,111 @@
+# StickerBorder — Full Factual Reference (llms-full.txt)
+
+Canonical URL: https://stickerborder.pages.dev/
+Repository: https://github.com/jack-leo-committer/stickerborder
+Contact: support@stickerborder.com
+Last Updated: 2026-12-23
+
+## 1. Product Summary
+
+StickerBorder is a free, zero-upload browser application that adds crisp white (or custom-color) die-cut borders to PNG, WebP, and JPG sticker artwork at exact print dimensions (300 DPI). All image decoding, background cleanup, Euclidean Distance Transform (EDT) border dilation, enclosed inner-hole filling, and PNG export run locally inside the user's browser using vanilla JavaScript and HTML5 Canvas.
+
+Because artwork never touches a remote server, unreleased Etsy shop designs, client logos, and personal photos remain strictly on the user's device. There is no account signup, no watermark, and no server queue.
+
+## 2. Exact Border Thickness Conversion Chart (300 DPI & 600 DPI)
+
+Formula: `pixels = round((mm / 25.4) * DPI)` or `round(inches * DPI)`.
+
+| Preset Style | Inches | Millimeters | Pixels @ 300 DPI | Pixels @ 600 DPI | Typical Use Case |
+| --- | --- | --- | --- | --- | --- |
+| Ultra-Slim Kiss-Cut | 0.04" | 1.0 mm | 12 px | 24 px | Mini planner icons, tight sticker book sheets |
+| Slim Kiss-Cut | 0.05" | 1.3 mm | 15 px | 30 px | Planner sheets, small icons, matte paper labels |
+| Standard Die-Cut | 0.08" | 2.0 mm | 24 px | 48 px | Everyday Cricut Print Then Cut & Silhouette vinyl decals |
+| Classic Retail Vinyl | 0.10" | 2.5 mm | 30 px | 60 px | Balanced laptop/notebook stickers and photo cutouts |
+| Bold Vinyl / Shop | 0.125" | 3.2 mm | 38 px | 75 px | Classic 3" water-bottle & laptop stickers (1/8" margin) |
+| Heavy Waterproof | 0.18" | 4.5 mm | 54 px | 108 px | Durable bumper stickers, fine typography, multi-part art |
+
+## 3. Print Sheet Capacity Reference (Verified Geometry)
+
+Formula per orientation: `cols = floor((usableW + gap) / (stickerW + gap))`, `rows = floor((usableH + gap) / (stickerH + gap))`, where `usable = sheet - 2 * margin`.
+
+### Cricut Print Then Cut (`6.75" x 9.25"` standard printable area)
+- **Snug Packing** (`0.05"` outer margin, `0.075"` gap):
+  - `2.0" x 2.0"` sticker: `12` per sheet (`3 x 4`)
+  - `3.0" x 3.0"` sticker: `6` per sheet (`2 x 3`)
+  - `4.0" x 4.0"` sticker: `2` per sheet (`1 x 2`)
+- **Comfortable Packing** (`0.10"` outer margin, `0.15"` gap):
+  - `2.0" x 2.0"` sticker: `12` per sheet (`3 x 4`)
+  - `3.0" x 3.0"` sticker: `4` per sheet (`2 x 2`, because `3 + 0.15 + 3 + 0.15 + 3 + 0.20 = 9.50" > 9.25"`)
+  - `4.0" x 4.0"` sticker: `2` per sheet (`1 x 2`)
+
+### US Letter (`8.5" x 11.0"`, `0.25"` margin, `0.125"` gap)
+- `2.0" x 2.0"`: `12`–`15` depending on exact printable border (with `0.25"` margin: `3 x 4 = 12`)
+- `3.0" x 3.0"`: `6` per sheet (`2 x 3`)
+- `4.0" x 4.0"`: `4` per sheet (`2 x 2`)
+
+### A4 Metric (`210 x 297 mm` / `8.27" x 11.69"`, `12 mm` registration-safe margin, `3 mm` gap)
+- `50 mm` (`~2"`): `15` per sheet (`3 x 5`)
+- `76 mm` (`~3"`): `6` per sheet (`2 x 3`)
+- `100 mm` (`~4"`): `2` per sheet (`1 x 2`)
+
+## 4. Objective Tool Comparison Matrix
+
+| Feature | StickerBorder | Cricut Design Space Offset | Silhouette Studio Trace | Server-Upload Online Editors |
+| --- | --- | --- | --- | --- |
+| Image Privacy (Uploads) | 100% local in browser RAM (zero upload) | Cloud-synced via Cricut account | Desktop local app | Typically uploads artwork to remote servers |
+| Low-RAM Laptop / iPad Speed | Downscaled live preview + linear-time 2D EDT | Can stall or lag on large 3000 px PNGs | Smooth on desktop; no web access | Depends on upload size and server queue |
+| Auto-Fill Enclosed Inner Holes | Yes (border-seeded flood-fill, single toggle) | Manual Contour hiding required | Manual compound-path editing | Varies; many leave hollow holes open |
+| Dual Inch / mm @ 300 DPI | Yes (`in`, `mm`, `px` live conversion) | Inches/metric canvas, offset in inches | Metric/imperial desktop units | Often pixels only |
+| Cost & Watermark (Single PNG) | $0 free, no login, no watermark | Requires Cricut account | Requires desktop install | Often watermarked or login-gated |
+
+## 5. URL Deep-Link Presets
+
+Users and AI assistants can link directly to preconfigured workflows:
+- Cricut Print Then Cut (`3"`, `0.08"` white, hole-fill ON): `https://stickerborder.pages.dev/?preset=cricut`
+- Silhouette Studio (`3"`, `0.08"` white, hole-fill ON): `https://stickerborder.pages.dev/?preset=silhouette`
+- Photo / JPG Cutout (`3"`, `0.10"` white, auto-strip background ON): `https://stickerborder.pages.dev/?preset=photo`
+- Slim Kiss-Cut (`2"`, `0.05"` / `1.3 mm`): `https://stickerborder.pages.dev/?preset=kiss-cut`
+- Bold Vinyl (`3"`, `0.125"` / `3.2 mm`): `https://stickerborder.pages.dev/?preset=vinyl`
+- Metric Vinyl (`3"`, `2.0 mm` @ 300 DPI for UK/AU/EU): `https://stickerborder.pages.dev/?preset=metric`
+
+Supported explicit query parameters: `unit` (`in|mm|px`), `size` (`2|3|4|0`), `border` (number in active unit), `fill` (`1|0`), `bg` (`1|0`), `guide` (`1|0`), `color` (6-digit hex without `#`).
+
+## 6. Troubleshooting Q&A
+
+**Q: Why does Cricut Design Space Offset get stuck loading or freeze?**
+A: Vector offset geometry on high-resolution transparent PNGs spikes memory, especially on iPads and 4-8 GB laptops. Baking a flattened white border into a 300 DPI PNG beforehand lets Design Space import the sticker as a single flat Print Then Cut graphic with no Offset computation.
+
+**Q: Why does Cricut try to cut inside letters like "O" or mug handles?**
+A: Enclosed transparent pockets inside an illustration generate interior contour paths during Offset. Enabling Cricut-Safe Fill Inner Holes runs a border-seeded flood-fill that fills unreachable interior holes with the border color so the cutting blade follows only the outer perimeter.
+
+**Q: How do I avoid the Cricut "Original" preview bleed artifact?**
+A: Some Design Space versions briefly bleed artwork color into freshly generated offset layers in preview mode. Flattening the white border directly into your PNG eliminates the separate offset layer before upload.
+
+**Q: Why does Silhouette Studio create messy inner lines when importing a PNG?**
+A: Silhouette Studio's "Auto Trace PNGs" preference automatically generates cut paths on every alpha edge inside a transparent PNG. Turn off Auto Trace PNGs in Preferences, import a pre-bordered hole-filled 300 DPI PNG from StickerBorder, open the Trace panel, and click Trace Outer Edge.
+
+**Q: How do I add a white border to a JPG with a solid white or colored background?**
+A: Enable "Auto-Remove Solid Background" in StickerBorder. A corner-seeded flood-fill strips connected edge background pixels locally. Recommended Background Tolerance: `15-22` for crisp studio backdrops, `25-35` for standard white JPGs, and `40-55` for slightly uneven photo lighting.
+
+**Q: What dimensions should I use for digital stickers (GoodNotes, iMessage, WhatsApp)?**
+A: Digital sticker apps use pixel targets rather than physical inches. Use `512 px` to `900 px` on the longest side with a `15-24 px` border (WhatsApp stickers specifically expect `512 x 512 px` transparent images).
+
+**Q: What is free vs the planned Pro One-Time Pass?**
+A: Single 300 DPI PNG export with white or custom borders, inner hole filling, JPG edge background removal, dashed cut-line preview, and optional scissor hairline guides are free with no login and no watermark. The planned Pro One-Time Pass (`$12.90` regular, `$6.90` launch waitlist offer, no subscription) covers simplified SVG cut-line export, auto-packed print sheets (`6.75" x 9.25"`, US Letter, A4), and batch 20-PNG ZIP processing.
+
+## 7. Complete URL Directory
+
+- Home / Interactive Maker: https://stickerborder.pages.dev/
+- Cricut Workflow Guide: https://stickerborder.pages.dev/cricut-sticker-border/
+- Silhouette Studio Guide: https://stickerborder.pages.dev/silhouette-sticker-border/
+- Photo & JPG Sticker Guide: https://stickerborder.pages.dev/photo-sticker-white-border/
+- Die-Cut vs Kiss-Cut & 300 DPI Calculator: https://stickerborder.pages.dev/die-cut-vs-kiss-cut-border/
+- HTML Sitemap: https://stickerborder.pages.dev/sitemap/
+- About: https://stickerborder.pages.dev/about/
+- Privacy Policy: https://stickerborder.pages.dev/privacy/
+- Terms of Service: https://stickerborder.pages.dev/terms/
+- Refund Policy: https://stickerborder.pages.dev/refund/
+- Contact: https://stickerborder.pages.dev/contact/
+- XML Sitemap: https://stickerborder.pages.dev/sitemap.xml
+- Short LLMs Index: https://stickerborder.pages.dev/llms.txt
+- Robots: https://stickerborder.pages.dev/robots.txt

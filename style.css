@@ -1022,13 +1022,317 @@ td strong {
   color: var(--text);
 }
 
+/* GEO Quick Facts, Breadcrumbs, Presets, Guide Cards, Calculator & Structured Footer */
+.preset-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  color: #cfe9ff;
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.preset-close {
+  border: none;
+  background: transparent;
+  color: #93c5fd;
+  font-size: 1.05rem;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.preset-close:hover {
+  color: #ffffff;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 14px;
+}
+
+.breadcrumb a {
+  color: var(--muted);
+}
+
+.breadcrumb a:hover {
+  color: var(--accent);
+}
+
+.breadcrumb-sep {
+  color: #4b5c78;
+}
+
+.quick-facts {
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.08) 0%, var(--surface) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin: 18px 0 0;
+}
+
+.quick-facts h2,
+.quick-facts h3 {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+  color: #cfe9ff;
+}
+
+.quick-facts p {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: 0.94rem;
+}
+
+.fact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fact-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.fact-label {
+  display: block;
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.fact-value {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.cta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.cta-strip .btn-primary {
+  width: auto;
+  padding: 11px 18px;
+  font-size: 0.93rem;
+}
+
+.guide-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.guide-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.guide-card h3 {
+  margin: 0;
+  font-size: 1.03rem;
+  color: var(--text);
+}
+
+.guide-card p {
+  margin: 0;
+  font-size: 0.89rem;
+  color: var(--muted);
+}
+
+.guide-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.guide-tag {
+  align-self: flex-start;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+/* Interactive 300/600 DPI Calculator */
+.calc-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 18px 0;
+}
+
+.calc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.calc-field label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 5px;
+}
+
+.calc-field input[type="number"],
+.calc-field select {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.92rem;
+  font-family: inherit;
+}
+
+.calc-field input[type="number"]:focus,
+.calc-field select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.calc-result-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0 16px;
+}
+
+.calc-stat {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+
+.calc-stat-label {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.calc-stat-val {
+  display: block;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.calc-stat-sub {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-bottom: 18px;
+}
+
+.footer-col h4 {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+
+.footer-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.footer-col p {
+  margin: 6px 0 0;
+  font-size: 0.83rem;
+  color: var(--muted);
+  max-width: 340px;
+}
+
+.footer-bottom {
+  border-top: 1px solid rgba(42, 54, 77, 0.65);
+  padding-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.82rem;
+}
+
 /* Responsive */
 @media (max-width: 860px) {
   .studio-grid {
     grid-template-columns: 1fr;
   }
 
-  .feature-grid {
+  .feature-grid,
+  .guide-cards,
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fact-grid,
+  .calc-result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .calc-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1046,7 +1350,8 @@ td strong {
     padding: 0 14px;
   }
 
-  .card {
+  .card,
+  .calc-card {
     padding: 14px;
   }
 
@@ -1059,6 +1364,11 @@ td strong {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .fact-grid,
+  .calc-result-grid {
+    grid-template-columns: 1fr;
+  }
+
   .hero {
     padding: 20px 0 12px;
   }
@@ -1069,6 +1379,11 @@ td strong {
 
   .price-term {
     margin-left: 0;
+    width: 100%;
+  }
+
+  .cta-strip .btn-primary,
+  .cta-strip .btn {
     width: 100%;
   }
 }

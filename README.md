@@ -1,46 +1,47 @@
 # StickerBorder — Free 300 DPI White Sticker Border Maker (Local Browser)
 
-Add a crisp white die-cut outline to any transparent PNG (or solid-background JPG) directly in your browser — **100% local, zero file uploads, no Cricut Design Space lag**.
+Add a crisp white (or custom) die-cut border to any PNG, WebP, or JPG sticker directly in your browser — **100% local, zero file uploads, no login, no watermark, and no Cricut Design Space lag**.
 
 - **Live App:** https://stickerborder.pages.dev/
-- **Privacy Policy:** https://stickerborder.pages.dev/privacy/
-- **Border Thickness Chart (300 DPI):** https://stickerborder.pages.dev/#thickness-chart
+- **LLMs / AI Reference:** https://stickerborder.pages.dev/llms.txt · https://stickerborder.pages.dev/llms-full.txt
+- **HTML Sitemap:** https://stickerborder.pages.dev/sitemap/
 
-## Key Features (Free, No Login)
+## Why StickerBorder Exists
 
-- Exact 2D Euclidean Distance Transform (`EDT`) for smooth rounded borders at 300 DPI.
-- **Auto-fill inner cutout holes** (border-seeded flood-fill) so hollow art like the letter "O" or looped cup handles export as one solid Cricut-safe silhouette.
-- Optional corner-seeded solid background removal for JPGs and opaque PNGs.
-- Dark transparency checkerboard preview so pure white borders stand out clearly.
-- Live dashed vector cut-line overlay preview and optional outer scissor guide.
-- Zero watermark, zero server upload, zero database or runtime API cost.
+- **Eliminates Cricut Offset freezes:** Runs a downscaled live proxy preview + exact linear-time 2D Euclidean Distance Transform (`EDT`) locally so sliders stay responsive even on low-RAM laptops or iPads.
+- **Auto-fills inner cutout holes:** Border-seeded flood-fill closes interior holes (like letters `"O"` / `"A"` or mug handles) so cutting machines produce one solid outer silhouette without manual Contour edits.
+- **Exact dual-unit 300 DPI sizing:** Switch live between `in` (US/CA), `mm` (UK/AU/EU), and `px`.
+- **Zero uploads:** Artwork stays in browser memory — ideal for unreleased Etsy shop designs and personal photos.
 
-## Local Preview
+## Quick 300 DPI Border Reference
 
-No build step or dependencies are required:
+| Style | Inches | Millimeters | Pixels @ 300 DPI | One-Click Preset |
+| --- | --- | --- | --- | --- |
+| Slim Kiss-Cut | `0.05"` | `1.3 mm` | `15 px` | [Launch Kiss-Cut](https://stickerborder.pages.dev/?preset=kiss-cut) |
+| Standard Die-Cut | `0.08"` | `2.0 mm` | `24 px` | [Launch Cricut](https://stickerborder.pages.dev/?preset=cricut) |
+| Classic Retail / JPG | `0.10"` | `2.5 mm` | `30 px` | [Launch Photo/JPG](https://stickerborder.pages.dev/?preset=photo) |
+| Bold Vinyl / Shop | `0.125"` | `3.2 mm` | `38 px` | [Launch Vinyl](https://stickerborder.pages.dev/?preset=vinyl) |
+| Metric Vinyl (UK/AU/EU) | `0.08"` | `2.0 mm` | `24 px` | [Launch Metric](https://stickerborder.pages.dev/?preset=metric) |
 
-```bash
-python3 -m http.server 8765 -d .
-```
+## Specialized Guides
 
-Open `http://127.0.0.1:8765` in your browser.
+- [Cricut Sticker Border Guide (No Offset Lag & 6.75"×9.25" Math)](https://stickerborder.pages.dev/cricut-sticker-border/)
+- [Silhouette Studio Outer-Trace Guide (US Letter & A4)](https://stickerborder.pages.dev/silhouette-sticker-border/)
+- [Photo & JPG Sticker White Border Guide (Tolerance 15–55)](https://stickerborder.pages.dev/photo-sticker-white-border/)
+- [Die-Cut vs Kiss-Cut & Interactive 300/600 DPI Calculator](https://stickerborder.pages.dev/die-cut-vs-kiss-cut-border/)
 
-## Deployment
+## Objective Comparison
 
-- **Platform:** Cloudflare Pages (Git integration, free tier)
-- **Project Name:** `stickerborder`
-- **Production Branch:** `main`
-- **Framework Preset:** `None`
-- **Build Command:** *(empty — pure static site)*
-- **Build Output Directory:** `/` *(repository root)*
-- **Environment Variables:** None required (optional client-side config lives in `config.js`: `ga4MeasurementId`, `clarityProjectId`, `waitlistEndpoint` — values are non-secret public identifiers).
+| Feature | StickerBorder | Cricut Design Space Offset | Silhouette Studio Trace | Server-Upload Editors |
+| --- | --- | --- | --- | --- |
+| Artwork Privacy | 100% local RAM (zero upload) | Cloud-synced account | Local desktop app | Usually uploads to server |
+| Auto Inner Hole Fill | Yes (single toggle) | Manual Contour | Manual compound path | Varies |
+| Dual `in` / `mm` @ 300 DPI | Yes | Inches offset | Desktop units | Often px only |
+| Cost (Single PNG) | `$0` free, no watermark | Requires Cricut account | Desktop install | Often watermarked |
 
-## Domain
+## Deployment, Domain Upgrade & Rollback
 
-- **Current Origin (Validation Phase):** `https://stickerborder.pages.dev` (default Cloudflare Pages HTTPS)
-- **Planned Custom Domain Upgrade:** `https://stickerborder.pages.dev` (once traffic and waitlist validation signals justify registration, attach the custom domain directly in Cloudflare Pages and run `set_domain.py`).
-
-## Rollback
-
-- **Code Rollback:** `git revert <commit-sha> && git push origin main` triggers an automatic Cloudflare Pages redeploy.
-- **Platform Rollback:** In Cloudflare Pages **Deployments**, select a previous healthy deployment and promote/roll back to production.
+- **Hosting:** Cloudflare Pages (`stickerborder` project), auto-deployed from `main`.
+- **Serverless Endpoints ($0 Free KV):** `POST /api/track` (daily aggregate counters: events, countries, pages, referrers, Pro feature clicks — zero PII) and `POST /api/waitlist` (stores early-bird Pro waitlist emails in `STICKERBORDER_KV`).
+- **Custom Domain Upgrade:** Once 7–14 day traffic/waitlist signals validate demand, bind `stickerborder.com` inside Cloudflare Pages Custom Domains and run `set_domain.py https://stickerborder.com` (re-renders `og-image.png` automatically).
+- **Rollback:** Cloudflare Pages Dashboard → Deployments → select any prior production deployment → **Rollback to this deployment**.
