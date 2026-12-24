@@ -10,6 +10,8 @@
   var EXPORT_MAX_SIDE = 4096;
   var WAITLIST_STORAGE_KEY = "stickerborder_waitlist_v1";
   var EVENTS_STORAGE_KEY = "stickerborder_events_v1";
+  var LICENSE_STORAGE_KEY = "stickerborder_pro_license_v1";
+  var PRO = window.StickerProTools;
 
   var state = {
     sourceCanvas: null,
@@ -30,6 +32,9 @@
     lastResultMeta: null,
     lastExportAspect: 1,
     activeProFeature: "SVG Cut-Line Export",
+    proLicense: null,
+    billingStatus: { paymentEnabled: false, mode: "waitlist", environment: "test" },
+    batchFiles: [],
     rafId: 0
   };
 
@@ -66,8 +71,15 @@
       "fillHolesToggle", "scissorGuideToggle", "cutLineToggle",
       "removeBgToggle", "bgTolWrap", "bgTolRange", "bgTolDisplay",
       "colorPicker", "btnDownload", "downloadMeta",
-      "proSheetMeta", "proModalBackdrop", "proModalClose", "proModalFeatureLabel",
+      "proSheetMeta", "proCardHeading", "proPriceNote", "btnOpenRestore",
+      "proModalBackdrop", "proModalClose", "proModalTitle", "proModalSub", "proModalFeatureLabel",
+      "proUnlockedPanel", "activeLicenseCode", "btnCopyLicense", "btnSignOutLicense",
+      "proPendingPanel", "proPendingText",
+      "checkoutForm", "checkoutEmail", "checkoutSubmit",
       "waitlistForm", "waitlistEmail", "waitlistSubmit", "waitlistFeedback",
+      "restoreSection", "restoreDetails", "restoreForm", "restoreKeyInput", "restoreOrderInput", "restoreEmailInput", "restoreSubmit", "restoreFeedback",
+      "sheetModalBackdrop", "sheetModalClose", "sheetPresetSelect", "sheetSpacingSelect", "sheetWhiteBg", "sheetCropMarks", "sheetModalMeta", "btnExportSheetNow",
+      "batchModalBackdrop", "batchModalClose", "batchFileInput", "batchFileCount", "batchProgressMeta", "btnExportBatchNow",
       "featSvg", "featSheet", "featBatch", "btnAutoStripBg", "btnResetDefaults"
     ];
     ids.forEach(function (id) {
@@ -499,25 +511,340 @@
     }, 30);
   }
 
-  /* ---------- Pro Early-Bird Waitlist Modal ---------- */
-  function openProModal(featureName) {
+  /* ---------- Pro License, Waffo Checkout & Real Pro Tool Execution ---------- */
+  function loadStoredLicense() {
+    try {
+      var raw = localStorage.getItem(LICENSE_STORAGE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && parsed.key ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveStoredLicense(rec) {
+    state.proLicense = rec || null;
+    try {
+      if (rec && rec.key) localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(rec));
+      else localStorage.removeItem(LICENSE_STORAGE_KEY);
+    } catch (_) {}
+    syncProUI();
+  }
+
+  function isProActive() {
+    return Boolean(state.proLicense && state.proLicense.key);
+  }
+
+  function syncProUI() {
+    var active = isProActive();
+    if (el.proCardHeading) {
+      el.proCardHeading.textContent = active ? "Pro Pack — Unlocked" : "Pro Pack (One-Time Pass)";
+    }
+    if (el.proPriceNote) {
+      el.proPriceNote.textContent = active ? "Active License · Local Exports" : "Launch $6.90 · Reg. $12.90";
+      el.proPriceNote.style.color = active ? "var(--ok)" : "var(--warn)";
+    }
+    document.querySelectorAll("[data-pro-badge]").forEach(function (badge) {
+      badge.textContent = active ? "Ready" : "Pro";
+      badge.classList.toggle("is-unlocked", active);
+    });
+    if (el.btnOpenRestore) {
+      el.btnOpenRestore.textContent = active ? "Pro active · View / copy license key" : "Already bought Pro? Enter license key";
+    }
+    syncProModalMode();
+  }
+
+  function syncProModalMode() {
+    if (!el.proModalBackdrop) return;
+    var active = isProActive();
+    if (active) {
+      el.proModalTitle.textContent = "Pro Pass Active";
+      el.proModalSub.textContent = "All three local Pro export tools are unlocked in this browser.";
+      el.proUnlockedPanel.classList.remove("hidden");
+      el.activeLicenseCode.textContent = state.proLicense.key;
+      el.checkoutForm.classList.add("hidden");
+      el.waitlistForm.classList.add("hidden");
+      el.proPendingPanel.classList.add("hidden");
+      el.restoreSection.classList.add("hidden");
+      return;
+    }
+
+    el.proUnlockedPanel.classList.add("hidden");
+    el.restoreSection.classList.remove("hidden");
+
+    if (state.billingStatus && state.billingStatus.paymentEnabled) {
+      el.proModalTitle.textContent = "Unlock Pro One-Time Pass";
+      el.proModalSub.innerHTML = "Requested feature: <strong id=\"proModalFeatureLabel\">" + escapeHtml(state.activeProFeature) + "</strong>. One-time payment via Waffo Pancake — no subscription.";
+      el.proModalFeatureLabel = document.getElementById("proModalFeatureLabel");
+      el.checkoutForm.classList.remove("hidden");
+      el.waitlistForm.classList.add("hidden");
+      var envNote = state.billingStatus.environment === "test" ? " (Test Mode)" : "";
+      el.checkoutSubmit.textContent = "Buy Pro Pass — " + (CFG.proPriceEarlyBird || "$6.90") + " One-Time" + envNote;
+    } else {
+      el.proModalTitle.textContent = "Unlock Pro Pack (Early-Bird Waitlist)";
+      el.proModalSub.innerHTML = "Requested feature: <strong id=\"proModalFeatureLabel\">" + escapeHtml(state.activeProFeature) + "</strong>. Live checkout is finalizing review — leave your email to lock the launch discount.";
+      el.proModalFeatureLabel = document.getElementById("proModalFeatureLabel");
+      el.checkoutForm.classList.add("hidden");
+      el.waitlistForm.classList.remove("hidden");
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fetchBillingStatus() {
+    if (!CFG.billingStatusEndpoint) return;
+    fetch(CFG.billingStatusEndpoint)
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data && data.ok) {
+          state.billingStatus = data;
+          syncProModalMode();
+        }
+      })
+      .catch(function () {});
+  }
+
+  function verifyStoredLicenseQuietly() {
+    if (!isProActive() || !CFG.licenseVerifyEndpoint) return;
+    fetch(CFG.licenseVerifyEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key: state.proLicense.key })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.active === false && res.error === "revoked") {
+          saveStoredLicense(null);
+        }
+      })
+      .catch(function () {});
+  }
+
+  function handleCheckoutReturn() {
+    var qs;
+    try {
+      qs = new URLSearchParams(window.location.search || "");
+    } catch (_) {
+      return;
+    }
+    if (qs.get("checkout") !== "success") return;
+    var ref = (qs.get("ref") || "").trim().toUpperCase();
+    // Clean URL so refreshes don't re-trigger polling
+    try {
+      window.history.replaceState({}, "", window.location.pathname);
+    } catch (_) {}
+
+    if (!ref || !CFG.licenseVerifyEndpoint) return;
+    el.proModalBackdrop.classList.remove("hidden");
+    el.proPendingPanel.classList.remove("hidden");
+    el.checkoutForm.classList.add("hidden");
+    el.waitlistForm.classList.add("hidden");
+    el.proPendingText.classList.remove("is-error");
+    el.proPendingText.textContent = "Confirming your payment with Waffo Pancake... this usually takes a few seconds.";
+
+    var attempts = 0;
+    function poll() {
+      attempts++;
+      fetch(CFG.licenseVerifyEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ref: ref })
+      })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.ok && res.active && res.key) {
+            el.proPendingPanel.classList.add("hidden");
+            saveStoredLicense({ key: res.key, orderId: res.orderId || "", verifiedAt: new Date().toISOString() });
+            trackEvent("pro_purchased", { mode: res.mode || "live" });
+            return;
+          }
+          if (attempts < 6) {
+            setTimeout(poll, 2000);
+          } else {
+            el.proPendingText.classList.add("is-error");
+            el.proPendingText.innerHTML = "Payment confirmation is still arriving. You can restore anytime using your Order ID &amp; email below.";
+            el.restoreDetails.open = true;
+          }
+        })
+        .catch(function () {
+          if (attempts < 6) setTimeout(poll, 2000);
+        });
+    }
+    poll();
+  }
+
+  function currentRenderOptions() {
+    return {
+      fillHoles: state.fillHoles,
+      borderColor: state.borderColor,
+      scissorGuide: state.scissorGuide,
+      removeBg: state.removeBg,
+      bgTolerance: state.bgTolerance,
+      targetSizeIn: state.targetSizeIn,
+      radiusPxAt300: state.radiusPxAt300
+    };
+  }
+
+  function updateSheetModalMeta() {
+    if (!PRO || !state.lastResultMeta) return;
+    var wIn = state.lastResultMeta.finalW / DPI;
+    var hIn = state.lastResultMeta.finalH / DPI;
+    var layout = PRO.computeSheetLayout(wIn, hIn, el.sheetPresetSelect.value, el.sheetSpacingSelect.value);
+    if (layout.pack.count > 0) {
+      el.sheetModalMeta.textContent =
+        "Fits " + layout.pack.count + " stickers (" + layout.pack.cols + " × " + layout.pack.rows +
+        (layout.pack.rotated ? ", rotated 90°" : "") + ") on " + layout.spec.label +
+        " (" + layout.sheetWpx + " × " + layout.sheetHpx + " px @ 300 DPI).";
+      el.btnExportSheetNow.disabled = false;
+    } else {
+      el.sheetModalMeta.textContent = "Current sticker exceeds this sheet's printable area. Choose a smaller target size (e.g. 2\" or 3\").";
+      el.btnExportSheetNow.disabled = true;
+    }
+  }
+
+  function handleProAction(action, featureName) {
+    if (!isProActive() || !PRO) {
+      openProModal(featureName);
+      return;
+    }
+    if (action === "svg") {
+      if (!state.sourceCanvas) return;
+      try {
+        var dims = computeExportDims();
+        PRO.exportCutLineSvg(state.sourceCanvas, dims, currentRenderOptions(), state.sourceName);
+        trackEvent("pro_svg_exported", {});
+      } catch (err) {
+        alert("Could not export SVG cut-line: " + (err && err.message ? err.message : "unknown error"));
+      }
+      return;
+    }
+    if (action === "sheet") {
+      updateSheetModalMeta();
+      el.sheetModalBackdrop.classList.remove("hidden");
+      return;
+    }
+    if (action === "batch") {
+      el.batchProgressMeta.classList.add("hidden");
+      el.batchModalBackdrop.classList.remove("hidden");
+    }
+  }
+
+  function openProModal(featureName, openRestore) {
     state.activeProFeature = featureName || "Pro Pack";
-    el.proModalFeatureLabel.textContent = state.activeProFeature;
+    if (el.proModalFeatureLabel) el.proModalFeatureLabel.textContent = state.activeProFeature;
     el.waitlistFeedback.classList.add("hidden");
     el.waitlistFeedback.classList.remove("is-error");
+    el.restoreFeedback.classList.add("hidden");
+    el.restoreFeedback.classList.remove("is-error");
+    el.proPendingPanel.classList.add("hidden");
+    syncProModalMode();
     el.proModalBackdrop.classList.remove("hidden");
-    el.waitlistEmail.focus();
+    if (openRestore && !isProActive()) {
+      el.restoreDetails.open = true;
+      el.restoreKeyInput.focus();
+    } else if (!isProActive()) {
+      if (state.billingStatus && state.billingStatus.paymentEnabled) {
+        el.checkoutEmail.focus();
+      } else {
+        el.waitlistEmail.focus();
+      }
+    }
 
-    // Auto-check the relevant box
-    el.featSvg.checked = /svg/i.test(featureName);
-    el.featSheet.checked = /sheet|print/i.test(featureName);
-    el.featBatch.checked = /batch|zip/i.test(featureName);
+    // Auto-check the relevant waitlist box
+    el.featSvg.checked = /svg/i.test(state.activeProFeature);
+    el.featSheet.checked = /sheet|print/i.test(state.activeProFeature);
+    el.featBatch.checked = /batch|zip/i.test(state.activeProFeature);
     if (!el.featSvg.checked && !el.featSheet.checked && !el.featBatch.checked) {
       el.featSvg.checked = true;
       el.featSheet.checked = true;
     }
 
-    trackEvent("pro_intent_click", { feature: state.activeProFeature });
+    if (!isProActive()) {
+      trackEvent("pro_intent_click", { feature: state.activeProFeature });
+    }
+  }
+
+  function handleCheckoutSubmit(evt) {
+    evt.preventDefault();
+    var email = (el.checkoutEmail.value || "").trim();
+    if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 64)) {
+      showModalMessage("Please enter a valid email address (64 chars max).", true);
+      return;
+    }
+    el.checkoutSubmit.disabled = true;
+    el.checkoutSubmit.textContent = "Creating Waffo checkout...";
+    el.waitlistFeedback.classList.add("hidden");
+
+    fetch(CFG.checkoutEndpoint || "/api/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email, feature: state.activeProFeature })
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.ok && res.checkoutUrl) {
+          window.location.href = res.checkoutUrl;
+          return;
+        }
+        el.checkoutSubmit.disabled = false;
+        syncProModalMode();
+        showModalMessage("Could not start checkout right now. Please try again or email " + (CFG.contactEmail || "support@stickerborder.com") + ".", true);
+      })
+      .catch(function () {
+        el.checkoutSubmit.disabled = false;
+        syncProModalMode();
+        showModalMessage("Network error starting checkout. Please try again.", true);
+      });
+  }
+
+  function handleRestoreSubmit(evt) {
+    evt.preventDefault();
+    var key = (el.restoreKeyInput.value || "").trim().toUpperCase();
+    var orderId = (el.restoreOrderInput.value || "").trim();
+    var email = (el.restoreEmailInput.value || "").trim().toLowerCase();
+    var body = key ? { key: key } : (orderId && email ? { orderId: orderId, email: email } : null);
+    if (!body) {
+      el.restoreFeedback.textContent = "Enter either your SBPRO license key or both Order ID and purchase email.";
+      el.restoreFeedback.classList.remove("hidden");
+      el.restoreFeedback.classList.add("is-error");
+      return;
+    }
+    el.restoreSubmit.disabled = true;
+    el.restoreSubmit.textContent = "Checking...";
+    fetch(CFG.licenseVerifyEndpoint || "/api/license/verify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        el.restoreSubmit.disabled = false;
+        el.restoreSubmit.textContent = "Activate Pro";
+        if (res && res.ok && res.active && res.key) {
+          el.restoreFeedback.classList.add("hidden");
+          saveStoredLicense({ key: res.key, orderId: res.orderId || "", verifiedAt: new Date().toISOString() });
+        } else {
+          el.restoreFeedback.textContent = res && res.error === "revoked"
+            ? "This license was refunded or revoked."
+            : "License not found. Check your key or Order ID + email.";
+          el.restoreFeedback.classList.remove("hidden");
+          el.restoreFeedback.classList.add("is-error");
+        }
+      })
+      .catch(function () {
+        el.restoreSubmit.disabled = false;
+        el.restoreSubmit.textContent = "Activate Pro";
+        el.restoreFeedback.textContent = "Network error verifying license.";
+        el.restoreFeedback.classList.remove("hidden");
+        el.restoreFeedback.classList.add("is-error");
+      });
   }
 
   function closeProModal() {
@@ -782,23 +1109,123 @@
       });
     }
 
-    // Pro buttons
+    // Pro buttons (real exports when unlocked, Checkout / Waitlist modal when locked)
     document.querySelectorAll("[data-pro-feature]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        openProModal(btn.getAttribute("data-pro-feature"));
+        handleProAction(btn.getAttribute("data-pro-action"), btn.getAttribute("data-pro-feature"));
       });
     });
+
+    if (el.btnOpenRestore) {
+      el.btnOpenRestore.addEventListener("click", function () {
+        openProModal("Pro Pack", true);
+      });
+    }
+
+    if (el.btnCopyLicense) {
+      el.btnCopyLicense.addEventListener("click", function () {
+        if (!state.proLicense || !state.proLicense.key) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(state.proLicense.key).then(function () {
+            el.btnCopyLicense.textContent = "Copied!";
+            setTimeout(function () { el.btnCopyLicense.textContent = "Copy Key"; }, 1800);
+          }).catch(function () {});
+        }
+      });
+    }
+
+    if (el.btnSignOutLicense) {
+      el.btnSignOutLicense.addEventListener("click", function () {
+        saveStoredLicense(null);
+      });
+    }
 
     el.proModalClose.addEventListener("click", closeProModal);
     el.proModalBackdrop.addEventListener("click", function (e) {
       if (e.target === el.proModalBackdrop) closeProModal();
     });
     window.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && !el.proModalBackdrop.classList.contains("hidden")) {
-        closeProModal();
+      if (e.key === "Escape") {
+        if (!el.proModalBackdrop.classList.contains("hidden")) closeProModal();
+        if (el.sheetModalBackdrop && !el.sheetModalBackdrop.classList.contains("hidden")) el.sheetModalBackdrop.classList.add("hidden");
+        if (el.batchModalBackdrop && !el.batchModalBackdrop.classList.contains("hidden")) el.batchModalBackdrop.classList.add("hidden");
       }
     });
+    el.checkoutForm.addEventListener("submit", handleCheckoutSubmit);
     el.waitlistForm.addEventListener("submit", handleWaitlistSubmit);
+    el.restoreForm.addEventListener("submit", handleRestoreSubmit);
+
+    // Sheet Export Modal wiring
+    if (el.sheetModalClose) {
+      el.sheetModalClose.addEventListener("click", function () { el.sheetModalBackdrop.classList.add("hidden"); });
+      el.sheetModalBackdrop.addEventListener("click", function (e) {
+        if (e.target === el.sheetModalBackdrop) el.sheetModalBackdrop.classList.add("hidden");
+      });
+      el.sheetPresetSelect.addEventListener("change", updateSheetModalMeta);
+      el.sheetSpacingSelect.addEventListener("change", updateSheetModalMeta);
+      el.btnExportSheetNow.addEventListener("click", function () {
+        if (!PRO || !state.sourceCanvas) return;
+        var orig = el.btnExportSheetNow.textContent;
+        el.btnExportSheetNow.disabled = true;
+        el.btnExportSheetNow.textContent = "Rendering 300 DPI sheet...";
+        PRO.exportPrintSheetPng(
+          state.sourceCanvas,
+          computeExportDims(),
+          currentRenderOptions(),
+          {
+            preset: el.sheetPresetSelect.value,
+            spacing: el.sheetSpacingSelect.value,
+            whiteBackground: el.sheetWhiteBg.checked,
+            cropMarks: el.sheetCropMarks.checked
+          },
+          state.sourceName
+        )
+          .then(function () {
+            el.btnExportSheetNow.disabled = false;
+            el.btnExportSheetNow.textContent = orig;
+            trackEvent("pro_sheet_exported", { preset: el.sheetPresetSelect.value });
+          })
+          .catch(function (err) {
+            el.btnExportSheetNow.disabled = false;
+            el.btnExportSheetNow.textContent = orig;
+            alert(err && err.message ? err.message : "Could not export print sheet.");
+          });
+      });
+    }
+
+    // Batch ZIP Modal wiring
+    if (el.batchModalClose) {
+      el.batchModalClose.addEventListener("click", function () { el.batchModalBackdrop.classList.add("hidden"); });
+      el.batchModalBackdrop.addEventListener("click", function (e) {
+        if (e.target === el.batchModalBackdrop) el.batchModalBackdrop.classList.add("hidden");
+      });
+      el.batchFileInput.addEventListener("change", function (e) {
+        var files = Array.prototype.slice.call(e.target.files || []).slice(0, 20);
+        state.batchFiles = files;
+        el.batchFileCount.textContent = files.length ? (files.length + " image(s) queued (max 20)") : "No files selected yet";
+        el.btnExportBatchNow.disabled = files.length === 0;
+      });
+      el.btnExportBatchNow.addEventListener("click", function () {
+        if (!PRO || !state.batchFiles.length) return;
+        var orig = el.btnExportBatchNow.textContent;
+        el.btnExportBatchNow.disabled = true;
+        el.batchProgressMeta.classList.remove("hidden");
+        PRO.exportBatchZip(state.batchFiles, currentRenderOptions(), function (done, total, name) {
+          el.batchProgressMeta.textContent = "Processing " + done + " / " + total + ": " + name;
+        })
+          .then(function (info) {
+            el.btnExportBatchNow.disabled = false;
+            el.btnExportBatchNow.textContent = orig;
+            el.batchProgressMeta.textContent = "Done! Downloaded " + info.filename + " (" + info.fileCount + " stickers).";
+            trackEvent("pro_batch_exported", { count: info.fileCount });
+          })
+          .catch(function (err) {
+            el.btnExportBatchNow.disabled = false;
+            el.btnExportBatchNow.textContent = orig;
+            el.batchProgressMeta.textContent = "Error: " + (err && err.message ? err.message : "Batch failed");
+          });
+      });
+    }
   }
 
   /* ---------- URL query preset loader (deep links for guides & AI answers) ---------- */
@@ -914,9 +1341,14 @@
   function init() {
     initAnalytics();
     cacheElements();
+    state.proLicense = loadStoredLicense();
+    syncProUI();
     applyUrlPresets();
     syncRadiusUI();
     bindEvents();
+    fetchBillingStatus();
+    verifyStoredLicenseQuietly();
+    handleCheckoutReturn();
     // Render built-in hollow ring badge immediately so Cricut hole-fill shines above the fold
     setSourceCanvas(buildSampleRingBadge(), "sample-hollow-badge", false);
   }

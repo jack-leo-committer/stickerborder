@@ -639,6 +639,192 @@
     };
   }
 
+  /* ---------- Pro Export Primitives (SVG Cut-Line & Pure-JS ZIP Store) ---------- */
+  var CRC32_TABLE = null;
+  function getCrc32Table() {
+    if (CRC32_TABLE) return CRC32_TABLE;
+    CRC32_TABLE = new Uint32Array(256);
+    for (var i = 0; i < 256; i++) {
+      var c = i;
+      for (var j = 0; j < 8; j++) {
+        c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      CRC32_TABLE[i] = c >>> 0;
+    }
+    return CRC32_TABLE;
+  }
+
+  function crc32(bytes) {
+    var table = getCrc32Table();
+    var c = 0xffffffff;
+    for (var i = 0; i < bytes.length; i++) {
+      c = table[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  function encodeUtf8(str) {
+    if (typeof TextEncoder !== "undefined") {
+      return new TextEncoder().encode(str);
+    }
+    var buf = [];
+    for (var i = 0; i < str.length; i++) {
+      var code = str.charCodeAt(i);
+      if (code < 0x80) buf.push(code);
+      else if (code < 0x800) {
+        buf.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));
+      } else {
+        buf.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));
+      }
+    }
+    return new Uint8Array(buf);
+  }
+
+  function buildCutLineSVG(solidMask, width, height, dpi, opts) {
+    var options = opts || {};
+    var targetDpi = Math.max(72, Number(dpi) || 300);
+    var epsilon = typeof options.epsilon === "number" ? options.epsilon : 1.2;
+    var includeSilhouette = options.includeSilhouette !== false;
+    var strokeColor = options.strokeColor || "#ff00aa";
+    var pts = buildStickerContourPoints(solidMask, width, height, epsilon);
+    var wIn = (width / targetDpi).toFixed(4);
+    var hIn = (height / targetDpi).toFixed(4);
+
+    if (pts.length < 3) {
+      return {
+        svg: '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + wIn + 'in" height="' + hIn + 'in" viewBox="0 0 ' + width + " " + height + '"></svg>\n',
+        pointCount: 0,
+        widthIn: Number(wIn),
+        heightIn: Number(hIn)
+      };
+    }
+
+    var cmds = [];
+    for (var i = 0; i < pts.length; i++) {
+      var px = Math.round(pts[i][0] * 100) / 100;
+      var py = Math.round(pts[i][1] * 100) / 100;
+      cmds.push((i === 0 ? "M " : "L ") + px + " " + py);
+    }
+    var dAttr = cmds.join(" ") + " Z";
+
+    var layers = [];
+    if (includeSilhouette) {
+      layers.push('  <path id="sticker-silhouette" d="' + dAttr + '" fill="#ffffff" stroke="none"/>');
+    }
+    layers.push('  <path id="sticker-cut-line" d="' + dAttr + '" fill="none" stroke="' + strokeColor + '" stroke-width="1" vector-effect="non-scaling-stroke"/>');
+
+    var svg =
+      '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="' + wIn + 'in" height="' + hIn + 'in" viewBox="0 0 ' + width + " " + height + '">\n' +
+      "  <title>StickerBorder Die-Cut Contour</title>\n" +
+      layers.join("\n") + "\n" +
+      "</svg>\n";
+
+    return {
+      svg: svg,
+      pointCount: pts.length,
+      widthIn: Number(wIn),
+      heightIn: Number(hIn)
+    };
+  }
+
+  function sanitizeZipEntryName(name) {
+    var clean = String(name || "sticker.png").replace(/\\/g, "/");
+    var parts = clean.split("/").filter(function (seg) {
+      return seg && seg !== "." && seg !== "..";
+    });
+    return parts.join("/") || "sticker.png";
+  }
+
+  function buildZipArchive(entries) {
+    var list = Array.isArray(entries) ? entries : [];
+    var localParts = [];
+    var centralParts = [];
+    var offset = 0;
+
+    for (var i = 0; i < list.length; i++) {
+      var entry = list[i];
+      var nameBytes = encodeUtf8(sanitizeZipEntryName(entry.name));
+      var dataBytes = entry.bytes instanceof Uint8Array ? entry.bytes : new Uint8Array(entry.bytes || []);
+      var sum = crc32(dataBytes);
+      var size = dataBytes.length;
+
+      // Local File Header (30 bytes + filename)
+      var lh = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); // signature
+      lv.setUint16(4, 20, true);         // version needed
+      lv.setUint16(6, 0x0800, true);     // UTF-8 filename flag
+      lv.setUint16(8, 0, true);          // method 0 = Store
+      lv.setUint16(10, 0, true);         // mod time
+      lv.setUint16(12, 0x5d97, true);    // mod date (2026-12-23)
+      lv.setUint32(14, sum, true);       // crc-32
+      lv.setUint32(18, size, true);      // compressed size
+      lv.setUint32(22, size, true);      // uncompressed size
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);         // extra length
+      lh.set(nameBytes, 30);
+
+      localParts.push(lh, dataBytes);
+
+      // Central Directory Header (46 bytes + filename)
+      var ch = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); // signature
+      cv.setUint16(4, 20, true);         // version made by
+      cv.setUint16(6, 20, true);         // version needed
+      cv.setUint16(8, 0x0800, true);     // UTF-8 flag
+      cv.setUint16(10, 0, true);         // method 0 = Store
+      cv.setUint16(12, 0, true);         // mod time
+      cv.setUint16(14, 0x5d97, true);    // mod date
+      cv.setUint32(16, sum, true);       // crc-32
+      cv.setUint32(20, size, true);      // compressed size
+      cv.setUint32(24, size, true);      // uncompressed size
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);         // extra length
+      cv.setUint16(32, 0, true);         // comment length
+      cv.setUint16(34, 0, true);         // disk number start
+      cv.setUint16(36, 0, true);         // internal attrs
+      cv.setUint32(38, 0, true);         // external attrs
+      cv.setUint32(42, offset, true);    // relative offset of local header
+      ch.set(nameBytes, 46);
+
+      centralParts.push(ch);
+      offset += lh.length + dataBytes.length;
+    }
+
+    var cdSize = 0;
+    for (var j = 0; j < centralParts.length; j++) {
+      cdSize += centralParts[j].length;
+    }
+
+    // End of Central Directory Record (22 bytes)
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, list.length, true);
+    ev.setUint16(10, list.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    var totalLen = offset + cdSize + eocd.length;
+    var out = new Uint8Array(totalLen);
+    var pos = 0;
+    for (var a = 0; a < localParts.length; a++) {
+      out.set(localParts[a], pos);
+      pos += localParts[a].length;
+    }
+    for (var b = 0; b < centralParts.length; b++) {
+      out.set(centralParts[b], pos);
+      pos += centralParts[b].length;
+    }
+    out.set(eocd, pos);
+    return out;
+  }
+
   return {
     edt1d: edt1d,
     edt2d: edt2d,
@@ -646,6 +832,8 @@
     hasOpaqueBackground: hasOpaqueBackground,
     fillInteriorHoles: fillInteriorHoles,
     buildStickerContourPoints: buildStickerContourPoints,
+    buildCutLineSVG: buildCutLineSVG,
+    buildZipArchive: buildZipArchive,
     computeSheetPacking: computeSheetPacking,
     composeStickerRGBA: composeStickerRGBA
   };

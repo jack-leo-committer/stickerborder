@@ -219,6 +219,7 @@
         <a href="./silhouette-sticker-border/">Silhouette</a>
         <a href="./photo-sticker-white-border/">Photo/JPG</a>
         <a href="./die-cut-vs-kiss-cut-border/">300 DPI Guide</a>
+        <a href="./pricing/">Pricing</a>
         <a href="#faq">FAQ</a>
         <span class="badge-local" title="All image processing runs inside your browser">100% Local · No Upload</span>
       </nav>
@@ -381,34 +382,35 @@
               <p class="download-note" id="downloadMeta">Local PNG · Zero watermark · No sign-up</p>
             </div>
 
-            <div class="card pro-card">
+            <div class="card pro-card" id="proCard">
               <div class="pro-header">
-                <h3>Pro Pack (Coming Soon)</h3>
-                <span class="pro-price-note">One-time $12.90 · Launch $6.90</span>
+                <h3 id="proCardHeading">Pro Pack (One-Time Pass)</h3>
+                <span class="pro-price-note" id="proPriceNote">Launch $6.90 · Reg. $12.90</span>
               </div>
               <div class="pro-actions">
-                <button type="button" class="btn btn-pro" data-pro-feature="Cricut/Silhouette SVG Cut-Line Export">
+                <button type="button" class="btn btn-pro" data-pro-feature="Cricut/Silhouette SVG Cut-Line Export" data-pro-action="svg">
                   <span>
                     Export Cut-Line (.SVG)
                     <span class="pro-btn-meta">Clean simplified vector path for Cricut &amp; Silhouette</span>
                   </span>
-                  <span class="pro-tag">Pro</span>
+                  <span class="pro-tag" data-pro-badge>Pro</span>
                 </button>
-                <button type="button" class="btn btn-pro" data-pro-feature="Print-Then-Cut Sheet Packing">
+                <button type="button" class="btn btn-pro" data-pro-feature="Print-Then-Cut Sheet Packing" data-pro-action="sheet">
                   <span>
                     Export Print-Then-Cut Sheet
                     <span class="pro-btn-meta" id="proSheetMeta">Fits 6 stickers (3.0" × 3.0") on 1 Cricut 6.75"×9.25" sheet</span>
                   </span>
-                  <span class="pro-tag">Pro</span>
+                  <span class="pro-tag" data-pro-badge>Pro</span>
                 </button>
-                <button type="button" class="btn btn-pro" data-pro-feature="Batch 20-PNG ZIP Processing">
+                <button type="button" class="btn btn-pro" data-pro-feature="Batch 20-PNG ZIP Processing" data-pro-action="batch">
                   <span>
                     Batch 20 PNGs to .ZIP
                     <span class="pro-btn-meta">Apply identical 300 DPI border across a sticker pack</span>
                   </span>
-                  <span class="pro-tag">Pro</span>
+                  <span class="pro-tag" data-pro-badge>Pro</span>
                 </button>
               </div>
+              <button type="button" class="pro-restore-link" id="btnOpenRestore">Already bought Pro? Enter license key</button>
             </div>
           </div>
         </div>
@@ -690,6 +692,7 @@
             <li><a href="./silhouette-sticker-border/">Silhouette Studio Guide</a></li>
             <li><a href="./photo-sticker-white-border/">Photo &amp; JPG Sticker Guide</a></li>
             <li><a href="./die-cut-vs-kiss-cut-border/">300 DPI Spec Calculator</a></li>
+            <li><a href="./pricing/">Pricing (Free &amp; Pro)</a></li>
           </ul>
         </div>
         <div class="footer-col">
@@ -712,12 +715,12 @@
     </div>
   </footer>
 
-  <!-- Early-Bird Pro Waitlist Modal -->
+  <!-- Pro Unlock / Waffo Checkout / Waitlist / License Restore Modal -->
   <div class="modal-backdrop hidden" id="proModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
     <div class="modal">
       <button type="button" class="modal-close" id="proModalClose" aria-label="Close modal">×</button>
-      <h2 id="proModalTitle">Unlock Pro Pack (Early-Bird Waitlist)</h2>
-      <p class="modal-sub">Requested feature: <strong id="proModalFeatureLabel">SVG Cut-Line Export</strong>. No card charged today — leave your email to lock the launch discount when Pro goes live.</p>
+      <h2 id="proModalTitle">Unlock Pro One-Time Pass</h2>
+      <p class="modal-sub" id="proModalSub">Requested feature: <strong id="proModalFeatureLabel">SVG Cut-Line Export</strong>. Pay once — no recurring subscription.</p>
 
       <div class="price-box">
         <span class="price-now">$6.90</span>
@@ -725,6 +728,32 @@
         <span class="price-term">One-time · No subscription</span>
       </div>
 
+      <!-- Shown when Pro license is active -->
+      <div id="proUnlockedPanel" class="hidden">
+        <p style="margin:0 0 6px;font-size:0.88rem;color:#bbf7d0;"><strong>Pro is unlocked in this browser.</strong> Save your license key to reactivate on another device anytime:</p>
+        <div class="license-box">
+          <span class="license-code" id="activeLicenseCode">SBPRO-XXXX-XXXX-XXXX</span>
+          <button type="button" class="btn btn-sm" id="btnCopyLicense">Copy Key</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="btnSignOutLicense" style="margin-top:4px;">Deactivate on This Browser</button>
+      </div>
+
+      <!-- Shown during checkout activation polling (?checkout=success&ref=SB-...) -->
+      <div id="proPendingPanel" class="hidden">
+        <div class="modal-feedback" id="proPendingText">Confirming your payment with Waffo Pancake... this usually takes a few seconds.</div>
+      </div>
+
+      <!-- Live Waffo Pancake Checkout section (shown when paymentEnabled === true) -->
+      <form id="checkoutForm" class="hidden" novalidate>
+        <div class="form-field">
+          <label for="checkoutEmail">Email address (optional — pre-fills receipt)</label>
+          <input type="email" id="checkoutEmail" placeholder="you@example.com" autocomplete="email" maxlength="64">
+        </div>
+        <button type="submit" class="btn btn-primary" id="checkoutSubmit">Buy Pro Pass — $6.90 (One-Time via Waffo)</button>
+        <p class="download-note" style="margin-top:8px;">Processed by Waffo Pancake (Merchant of Record) · Cards, Apple Pay, Google Pay · <a href="./refund/">14-Day Refund</a></p>
+      </form>
+
+      <!-- Early-bird Waitlist fallback (shown when live keys aren't armed yet) -->
       <form id="waitlistForm" novalidate>
         <div class="form-field">
           <label for="waitlistEmail">Email address</label>
@@ -744,12 +773,74 @@
       </form>
 
       <div class="modal-feedback hidden" id="waitlistFeedback"></div>
+
+      <!-- Restore License Key -->
+      <div class="modal-divider" id="restoreSection">
+        <details id="restoreDetails">
+          <summary class="restore-toggle">Already bought Pro? Restore with License Key or Order ID</summary>
+          <form id="restoreForm" class="restore-form-grid" novalidate>
+            <input type="text" id="restoreKeyInput" placeholder="License key (SBPRO-XXXX-XXXX-XXXX)" aria-label="License key">
+            <div style="text-align:center;font-size:0.75rem;color:var(--muted);">— or recover by Waffo Order ID + purchase email —</div>
+            <input type="text" id="restoreOrderInput" placeholder="Order ID (ORD_...)" aria-label="Waffo Order ID">
+            <input type="email" id="restoreEmailInput" placeholder="Purchase email" aria-label="Purchase email">
+            <button type="submit" class="btn btn-sm" id="restoreSubmit">Activate Pro</button>
+          </form>
+          <div class="modal-feedback hidden" id="restoreFeedback"></div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pro Print-Then-Cut Sheet Export Modal -->
+  <div class="modal-backdrop hidden" id="sheetModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="sheetModalTitle">
+    <div class="modal">
+      <button type="button" class="modal-close" id="sheetModalClose" aria-label="Close modal">×</button>
+      <h2 id="sheetModalTitle">Export Print-Then-Cut Sheet (300 DPI)</h2>
+      <p class="modal-sub">Tiles your current sticker automatically across a full print sheet in browser RAM.</p>
+      <div class="form-field">
+        <label for="sheetPresetSelect">Sheet Format</label>
+        <select id="sheetPresetSelect" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+          <option value="cricut" selected>Cricut Print Then Cut (6.75" × 9.25")</option>
+          <option value="letter">US Letter (8.5" × 11.0")</option>
+          <option value="a4">A4 Metric (210 × 297 mm)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="sheetSpacingSelect">Spacing Profile</label>
+        <select id="sheetSpacingSelect" style="width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+          <option value="snug" selected>Snug (max yield per sheet)</option>
+          <option value="comfortable">Comfortable (extra margin &amp; gap)</option>
+        </select>
+      </div>
+      <div class="check-grid" style="margin-bottom:8px;">
+        <label><input type="checkbox" id="sheetWhiteBg"> Solid white paper background (uncheck for transparent PNG)</label>
+        <label><input type="checkbox" id="sheetCropMarks" checked> Subtle corner crop marks</label>
+      </div>
+      <div class="sheet-preview-meta" id="sheetModalMeta">Calculating sheet fit...</div>
+      <button type="button" class="btn btn-primary" id="btnExportSheetNow">Download 300 DPI Sheet PNG</button>
+    </div>
+  </div>
+
+  <!-- Pro Batch 20-PNG ZIP Export Modal -->
+  <div class="modal-backdrop hidden" id="batchModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="batchModalTitle">
+    <div class="modal">
+      <button type="button" class="modal-close" id="batchModalClose" aria-label="Close modal">×</button>
+      <h2 id="batchModalTitle">Batch 20 Stickers to .ZIP (300 DPI)</h2>
+      <p class="modal-sub">Applies your current size, border thickness, color, and hole-fill settings to up to 20 images locally.</p>
+      <div class="batch-drop" id="batchDropzone">
+        <input type="file" id="batchFileInput" accept="image/png,image/webp,image/jpeg" multiple aria-label="Choose up to 20 sticker images">
+        <p class="dropzone-title" style="font-size:0.92rem;">Click or drop up to 20 PNG, WebP, or JPG files</p>
+        <p class="dropzone-hint" id="batchFileCount">No files selected yet</p>
+      </div>
+      <div class="sheet-preview-meta hidden" id="batchProgressMeta"></div>
+      <button type="button" class="btn btn-primary" id="btnExportBatchNow" style="margin-top:12px;" disabled>Build &amp; Download .ZIP</button>
     </div>
   </div>
 
   <script src="./config.js"></script>
   <script src="./telemetry.js" defer></script>
   <script src="./engine.js"></script>
+  <script src="./pro-tools.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

@@ -21,6 +21,7 @@
 - [Silhouette Studio Sticker Border Guide](https://stickerborder.pages.dev/silhouette-sticker-border/): Disable Auto Trace PNGs and use Trace Outer Edge cleanly with hole-filled 300 DPI PNGs; includes US Letter (`8.5" x 11"`) and A4 (`210 x 297 mm`) registration-mark areas.
 - [Photo & JPG Sticker White Border Guide](https://stickerborder.pages.dev/photo-sticker-white-border/): Corner-seeded edge background removal tolerance guide (`15-22`, `25-35`, `40-55`) and sizing for vinyl print vs GoodNotes/iMessage/WhatsApp digital stickers.
 - [Die-Cut vs Kiss-Cut & 300 DPI Thickness Guide](https://stickerborder.pages.dev/die-cut-vs-kiss-cut-border/): Interactive 300/600 DPI pixel and sheet-capacity calculator (Cricut, US Letter, A4) with imperial/metric conversion charts.
+- [Pricing (Free vs Pro One-Time Pass)](https://stickerborder.pages.dev/pricing/): Transparent $0 Free core tier and $6.90 launch ($12.90 regular) one-time Pro Pass (no subscription) processed via Waffo Pancake (Merchant of Record).
 - [HTML Sitemap](https://stickerborder.pages.dev/sitemap/): Human- and crawler-friendly index of all tools, guides, and machine-readable files.
 - [Full Reference Corpus (llms-full.txt)](https://stickerborder.pages.dev/llms-full.txt): Complete factual documentation, objective tool comparison matrix, and troubleshooting Q&As for AI search systems.
 

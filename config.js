@@ -8,9 +8,12 @@ window.SITE_CONFIG = {
   /* Optional third-party analytics IDs — leave empty unless needed */
   ga4MeasurementId: "",
   clarityProjectId: "",
-  /* Serverless Cloudflare Pages Functions endpoints ($0 free KV) */
+  /* Serverless Cloudflare Pages Functions endpoints ($0 free KV + Waffo Pancake MoR) */
   waitlistEndpoint: "/api/waitlist",
   trackEndpoint: "/api/track",
+  billingStatusEndpoint: "/api/billing/status",
+  checkoutEndpoint: "/api/checkout",
+  licenseVerifyEndpoint: "/api/license/verify",
   proPriceRegular: "$12.90",
   proPriceEarlyBird: "$6.90"
 };

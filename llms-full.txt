@@ -100,6 +100,7 @@ A: Single 300 DPI PNG export with white or custom borders, inner hole filling, J
 - Silhouette Studio Guide: https://stickerborder.pages.dev/silhouette-sticker-border/
 - Photo & JPG Sticker Guide: https://stickerborder.pages.dev/photo-sticker-white-border/
 - Die-Cut vs Kiss-Cut & 300 DPI Calculator: https://stickerborder.pages.dev/die-cut-vs-kiss-cut-border/
+- Pricing (Free & Pro One-Time Pass): https://stickerborder.pages.dev/pricing/
 - HTML Sitemap: https://stickerborder.pages.dev/sitemap/
 - About: https://stickerborder.pages.dev/about/
 - Privacy Policy: https://stickerborder.pages.dev/privacy/

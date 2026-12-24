@@ -3,6 +3,7 @@
 Add a crisp white (or custom) die-cut border to any PNG, WebP, or JPG sticker directly in your browser — **100% local, zero file uploads, no login, no watermark, and no Cricut Design Space lag**.
 
 - **Live App:** https://stickerborder.pages.dev/
+- **Pricing (Free & Pro):** https://stickerborder.pages.dev/pricing/
 - **LLMs / AI Reference:** https://stickerborder.pages.dev/llms.txt · https://stickerborder.pages.dev/llms-full.txt
 - **HTML Sitemap:** https://stickerborder.pages.dev/sitemap/
 
