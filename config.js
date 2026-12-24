@@ -2,7 +2,7 @@
 window.SITE_CONFIG = {
   domain: "https://stickerborder.pages.dev",
   brandName: "StickerBorder",
-  contactEmail: "support@stickerborder.com",
+  contactEmail: "jeephan.123.com@gmail.com",
   /* Cookie-free Cloudflare Web Analytics ($0 free, zero PII) */
   cfBeaconToken: "fe197f6f89e44ef09c5deea739d42b73",
   /* Optional third-party analytics IDs — leave empty unless needed */

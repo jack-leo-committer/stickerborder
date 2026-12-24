@@ -795,7 +795,7 @@
         }
         el.checkoutSubmit.disabled = false;
         syncProModalMode();
-        showModalMessage("Could not start checkout right now. Please try again or email " + (CFG.contactEmail || "support@stickerborder.com") + ".", true);
+        showModalMessage("Could not start checkout right now. Please try again or email " + (CFG.contactEmail || "jeephan.123.com@gmail.com") + ".", true);
       })
       .catch(function () {
         el.checkoutSubmit.disabled = false;
@@ -896,7 +896,7 @@
 
     var mailSubject = encodeURIComponent("StickerBorder Pro Early-Bird (" + (CFG.proPriceEarlyBird || "$6.90") + ")");
     var mailBody = encodeURIComponent("Hi, please notify me when Pro launches.\nFeatures: " + features.join(", ") + "\nEmail: " + email);
-    var mailtoHref = "mailto:" + (CFG.contactEmail || "support@stickerborder.com") + "?subject=" + mailSubject + "&body=" + mailBody;
+    var mailtoHref = "mailto:" + (CFG.contactEmail || "jeephan.123.com@gmail.com") + "?subject=" + mailSubject + "&body=" + mailBody;
 
     if (CFG.waitlistEndpoint) {
       fetch(CFG.waitlistEndpoint, {
@@ -925,7 +925,7 @@
       el.waitlistEmail.value = "";
       showModalMessage(
         "<strong>Saved your early-bird interest locally.</strong> Waitlist email sync is not yet connected on this preview — you can also confirm by email at <a href=\"" +
-        mailtoHref + "\">" + (CFG.contactEmail || "support@stickerborder.com") + "</a>.",
+        mailtoHref + "\">" + (CFG.contactEmail || "jeephan.123.com@gmail.com") + "</a>.",
         false
       );
     }
