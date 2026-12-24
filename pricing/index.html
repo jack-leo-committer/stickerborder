@@ -62,7 +62,7 @@
           },
           {
             "@type": "Offer",
-            "name": "Pro One-Time Pass (Early-Bird Launch Price)",
+            "name": "Pro One-Time Pass (Launch Offer)",
             "price": "6.90",
             "priceCurrency": "USD",
             "availability": "https://schema.org/InStock",
@@ -176,7 +176,7 @@
         <p class="pricing-meta-note" id="pricingModeNote">Checking checkout availability...</p>
 
         <div class="inline-waitlist hidden" id="pricingWaitlistBox">
-          <p style="margin:0 0 8px;font-size:0.84rem;color:var(--muted);">Live checkout is finalizing store review. Leave your email to lock the <strong>$6.90</strong> early-bird launch price:</p>
+          <p style="margin:0 0 8px;font-size:0.84rem;color:var(--muted);">Checkout is temporarily unavailable. Leave your email and we will notify you once checkout reconnects:</p>
           <form id="pricingWaitlistForm" class="inline-restore-row" novalidate>
             <input type="email" id="pricingWaitlistEmail" placeholder="you@example.com" required aria-label="Email address for launch discount">
             <button type="submit" class="btn btn-sm" id="pricingWaitlistSubmit">Reserve $6.90</button>
@@ -295,19 +295,18 @@
         .then(function (data) {
           if (data && data.paymentEnabled) {
             paymentEnabled = true;
-            var modeLabel = data.environment === "test" ? "Test Mode checkout ready" : "Secure checkout via Waffo Pancake (MoR)";
-            modeNote.textContent = modeLabel + " · One-time USD charge";
+            modeNote.textContent = "Secure checkout via Waffo Pancake (MoR) · One-time USD charge";
           } else {
             paymentEnabled = false;
-            buyBtn.textContent = "Reserve Launch Price — $6.90";
-            modeNote.textContent = "Live checkout pending store review · Reserve your discount below";
+            buyBtn.textContent = "Get Notified — $6.90 Launch Offer";
+            modeNote.textContent = "Checkout temporarily unavailable · Leave your email below";
             waitlistBox.classList.remove("hidden");
           }
         })
         .catch(function () {
           paymentEnabled = false;
-          buyBtn.textContent = "Reserve Launch Price — $6.90";
-          modeNote.textContent = "Pre-launch waitlist open · No card charged today";
+          buyBtn.textContent = "Get Notified — $6.90 Launch Offer";
+          modeNote.textContent = "Checkout temporarily unavailable · No card charged today";
           waitlistBox.classList.remove("hidden");
         });
 

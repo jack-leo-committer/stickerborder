@@ -539,7 +539,7 @@
   function syncProUI() {
     var active = isProActive();
     if (el.proCardHeading) {
-      el.proCardHeading.textContent = active ? "Pro Pack — Unlocked" : "Pro Pack (One-Time Pass)";
+      el.proCardHeading.textContent = active ? "Pro One-Time Pass — Unlocked" : "Pro One-Time Pass";
     }
     if (el.proPriceNote) {
       el.proPriceNote.textContent = active ? "Active License · Local Exports" : "Launch $6.90 · Reg. $12.90";
@@ -579,11 +579,10 @@
       el.proModalFeatureLabel = document.getElementById("proModalFeatureLabel");
       el.checkoutForm.classList.remove("hidden");
       el.waitlistForm.classList.add("hidden");
-      var envNote = state.billingStatus.environment === "test" ? " (Test Mode)" : "";
-      el.checkoutSubmit.textContent = "Buy Pro Pass — " + (CFG.proPriceEarlyBird || "$6.90") + " One-Time" + envNote;
+      el.checkoutSubmit.textContent = "Buy Pro Pass — " + (CFG.proPriceEarlyBird || "$6.90") + " One-Time";
     } else {
-      el.proModalTitle.textContent = "Unlock Pro Pack (Early-Bird Waitlist)";
-      el.proModalSub.innerHTML = "Requested feature: <strong id=\"proModalFeatureLabel\">" + escapeHtml(state.activeProFeature) + "</strong>. Live checkout is finalizing review — leave your email to lock the launch discount.";
+      el.proModalTitle.textContent = "Pro One-Time Pass";
+      el.proModalSub.innerHTML = "Requested feature: <strong id=\"proModalFeatureLabel\">" + escapeHtml(state.activeProFeature) + "</strong>. Checkout is temporarily unavailable — leave your email to be notified when checkout reconnects.";
       el.proModalFeatureLabel = document.getElementById("proModalFeatureLabel");
       el.checkoutForm.classList.add("hidden");
       el.waitlistForm.classList.remove("hidden");

@@ -90,8 +90,8 @@ A: Enable "Auto-Remove Solid Background" in StickerBorder. A corner-seeded flood
 **Q: What dimensions should I use for digital stickers (GoodNotes, iMessage, WhatsApp)?**
 A: Digital sticker apps use pixel targets rather than physical inches. Use `512 px` to `900 px` on the longest side with a `15-24 px` border (WhatsApp stickers specifically expect `512 x 512 px` transparent images).
 
-**Q: What is free vs the planned Pro One-Time Pass?**
-A: Single 300 DPI PNG export with white or custom borders, inner hole filling, JPG edge background removal, dashed cut-line preview, and optional scissor hairline guides are free with no login and no watermark. The planned Pro One-Time Pass (`$12.90` regular, `$6.90` launch waitlist offer, no subscription) covers simplified SVG cut-line export, auto-packed print sheets (`6.75" x 9.25"`, US Letter, A4), and batch 20-PNG ZIP processing.
+**Q: What is free vs the Pro One-Time Pass?**
+A: Single 300 DPI PNG export with white or custom borders, inner hole filling, JPG edge background removal, dashed cut-line preview, and optional scissor hairline guides are free ($0) with no login and no watermark. The optional Pro One-Time Pass is available now at `$6.90 USD` launch offer (`$12.90 USD` regular, strictly one-time payment, no subscription, processed by Waffo Pancake) and unlocks simplified SVG cut-line export, auto-packed 300 DPI print sheets (`6.75" x 9.25"`, US Letter, A4), and batch 20-PNG ZIP export.
 
 ## 7. Complete URL Directory
 

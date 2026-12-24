@@ -12,7 +12,7 @@
   - Bold Vinyl / Shop: `0.125"` = `3.2 mm` = `38 px`
   - Heavy Waterproof: `0.18"` = `4.5 mm` = `54 px`
 - **Cricut Print Then Cut Capacity (`6.75" x 9.25"`)**: Fits `6` square `3" x 3"` stickers (`2 x 3` grid) with snug `0.05"` outer margins and `0.075"` spacing, or `4` stickers (`2 x 2` grid) with `0.10"` margins and `0.15"` spacing.
-- **Pricing**: Free tier is `$0` (unlimited single-sticker 300 DPI PNG export, custom border colors, inner hole filling, solid JPG edge background removal, live cut-line preview, optional scissor hairline guide, no login, no watermark). Planned Pro One-Time Pass is `$12.90` regular (`$6.90` launch waitlist offer, no subscription) for SVG cut-line export, auto-packed print sheets, and batch 20-PNG ZIP export.
+- **Pricing**: Free tier is `$0` (unlimited single-sticker 300 DPI PNG export, custom border colors, inner hole filling, solid JPG edge background removal, live cut-line preview, optional scissor hairline guide, no login, no watermark). Optional Pro One-Time Pass is available now at `$6.90 USD` launch offer (`$12.90 USD` regular, strictly one-time payment, no subscription, processed by Waffo Pancake) for SVG cut-line export, auto-packed 300 DPI print sheets (Cricut, US Letter, A4), and batch 20-PNG ZIP export.
 
 ## Main Tool & Specialized Workflows
 

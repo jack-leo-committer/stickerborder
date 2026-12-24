@@ -102,8 +102,8 @@
           },
           {
             "@type": "Offer",
-            "name": "Pro One-Time Pass (Upcoming)",
-            "price": "12.90",
+            "name": "Pro One-Time Pass (Launch Offer)",
+            "price": "6.90",
             "priceCurrency": "USD"
           }
         ]
@@ -195,10 +195,10 @@
           },
           {
             "@type": "Question",
-            "name": "What is free versus the upcoming Pro one-time pass?",
+            "name": "What is free versus the Pro One-Time Pass?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Single 300 DPI PNG export with white or custom borders, Cricut-safe inner hole filling, solid background cleanup, and scissor cut-guides are free with no login and no watermark. The planned Pro one-time pass ($12.90 regular, $6.90 launch waitlist offer, no subscription) covers SVG cut-line export, auto-packed print sheets, and batch ZIP processing."
+              "text": "Single 300 DPI PNG export with white or custom borders, Cricut-safe inner hole filling, solid background cleanup, and scissor cut-guides are free ($0) with no login and no watermark. The optional Pro One-Time Pass ($6.90 USD launch offer; $12.90 USD regular; one-time payment, no subscription) is available now via Waffo Pancake and unlocks local SVG cut-line export, auto-packed 300 DPI print sheets (Cricut, US Letter, A4), and batch 20-PNG ZIP export."
             }
           }
         ]
@@ -385,7 +385,7 @@
 
             <div class="card pro-card" id="proCard">
               <div class="pro-header">
-                <h3 id="proCardHeading">Pro Pack (One-Time Pass)</h3>
+                <h3 id="proCardHeading">Pro One-Time Pass</h3>
                 <span class="pro-price-note" id="proPriceNote">Launch $6.90 · Reg. $12.90</span>
               </div>
               <div class="pro-actions">
@@ -665,9 +665,9 @@
             </div>
           </details>
           <details class="faq-item">
-            <summary>What is free versus the upcoming Pro one-time pass?</summary>
+            <summary>What is free versus the Pro One-Time Pass?</summary>
             <div class="faq-body">
-              <p>Single 300 DPI PNG export with white or custom borders, Cricut-safe inner hole filling, solid background cleanup, and scissor cut-guides are free with no login and no watermark. The planned Pro one-time pass ($12.90 regular, $6.90 launch waitlist offer, no subscription) covers SVG cut-line export, auto-packed print sheets, and batch ZIP processing.</p>
+              <p>Single 300 DPI PNG export with white or custom borders, Cricut-safe inner hole filling, solid background cleanup, and scissor cut-guides are free ($0) with no login and no watermark. The optional Pro One-Time Pass ($6.90 USD launch offer; $12.90 USD regular; one-time payment, no subscription) is available now via Waffo Pancake (<a href="./pricing/">see Pricing</a>) and unlocks local SVG cut-line export, auto-packed 300 DPI print sheets (Cricut, US Letter, A4), and batch 20-PNG ZIP export.</p>
             </div>
           </details>
         </div>
@@ -744,18 +744,18 @@
         <div class="modal-feedback" id="proPendingText">Confirming your payment with Waffo Pancake... this usually takes a few seconds.</div>
       </div>
 
-      <!-- Live Waffo Pancake Checkout section (shown when paymentEnabled === true) -->
-      <form id="checkoutForm" class="hidden" novalidate>
+      <!-- Live Waffo Pancake Checkout section -->
+      <form id="checkoutForm" novalidate>
         <div class="form-field">
           <label for="checkoutEmail">Email address (optional — pre-fills receipt)</label>
           <input type="email" id="checkoutEmail" placeholder="you@example.com" autocomplete="email" maxlength="64">
         </div>
-        <button type="submit" class="btn btn-primary" id="checkoutSubmit">Buy Pro Pass — $6.90 (One-Time via Waffo)</button>
+        <button type="submit" class="btn btn-primary" id="checkoutSubmit">Buy Pro Pass — $6.90 One-Time</button>
         <p class="download-note" style="margin-top:8px;">Processed by Waffo Pancake (Merchant of Record) · Cards, Apple Pay, Google Pay · <a href="./refund/">14-Day Refund</a></p>
       </form>
 
-      <!-- Early-bird Waitlist fallback (shown when live keys aren't armed yet) -->
-      <form id="waitlistForm" novalidate>
+      <!-- Notification fallback (shown only if checkout is temporarily unreachable) -->
+      <form id="waitlistForm" class="hidden" novalidate>
         <div class="form-field">
           <label for="waitlistEmail">Email address</label>
           <input type="email" id="waitlistEmail" placeholder="you@example.com" required autocomplete="email">

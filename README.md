@@ -43,6 +43,6 @@ Add a crisp white (or custom) die-cut border to any PNG, WebP, or JPG sticker di
 ## Deployment, Domain Upgrade & Rollback
 
 - **Hosting:** Cloudflare Pages (`stickerborder` project), auto-deployed from `main`.
-- **Serverless Endpoints ($0 Free KV):** `POST /api/track` (daily aggregate counters: events, countries, pages, referrers, Pro feature clicks — zero PII) and `POST /api/waitlist` (stores early-bird Pro waitlist emails in `STICKERBORDER_KV`).
-- **Custom Domain Upgrade:** Once 7–14 day traffic/waitlist signals validate demand, bind `stickerborder.com` inside Cloudflare Pages Custom Domains and run `set_domain.py https://stickerborder.com` (re-renders `og-image.png` automatically).
+- **Serverless Endpoints ($0 Free KV):** `POST /api/track`, `GET /api/billing/status`, `POST /api/checkout`, `POST /api/webhooks/waffo`, and `POST /api/license/verify` (backed by `STICKERBORDER_KV`).
+- **Custom Domain Upgrade:** Once 7–14 day traffic/revenue signals validate demand, bind `stickerborder.com` inside Cloudflare Pages Custom Domains and run `set_domain.py https://stickerborder.com` (re-renders `og-image.png` automatically).
 - **Rollback:** Cloudflare Pages Dashboard → Deployments → select any prior production deployment → **Rollback to this deployment**.
