@@ -98,7 +98,8 @@ export async function onRequestPost(context) {
     upData = null;
   }
 
-  if (!upstream.ok || !upData || !upData.checkoutUrl) {
+  const session = (upData && upData.data && typeof upData.data === "object") ? upData.data : upData;
+  if (!upstream.ok || !session || !session.checkoutUrl) {
     return jsonResponse({
       ok: false,
       error: "checkout_creation_failed",
@@ -113,7 +114,7 @@ export async function onRequestPost(context) {
         `pending_ref:${externalRef}`,
         JSON.stringify({
           ref: externalRef,
-          sessionId: upData.sessionId || "",
+          sessionId: session.sessionId || "",
           feature: feature || "Pro Pack",
           mode: cfg.environment,
           ts: new Date().toISOString()
@@ -129,8 +130,8 @@ export async function onRequestPost(context) {
     ok: true,
     mode: "api",
     environment: cfg.environment,
-    checkoutUrl: upData.checkoutUrl,
-    sessionId: upData.sessionId || "",
+    checkoutUrl: session.checkoutUrl,
+    sessionId: session.sessionId || "",
     ref: externalRef
   });
 }
